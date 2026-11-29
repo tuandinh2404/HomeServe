@@ -78,6 +78,7 @@ backend/
 │   ├── app.ts             [Tuấn] Tạo app Express, gắn middleware, routes, xử lý lỗi
 │   ├── db.ts              [Tuấn] pool kết nối CSDL + hàm giaoDich() cho transaction   ✅
 │   ├── loi.ts             [Tuấn] LoiApi, loi.saiDuLieu(...), xử lý lỗi chung           ✅
+│   ├── phanHoi.ts         [Tuấn] Tự thêm "status" vào mọi phản hồi (bọc "data")       ✅
 │   ├── middleware/
 │   │   └── xacThuc.ts     [Tuấn] canDangNhap, chiCho("QUAN_TRI"), taoToken              ✅
 │   └── routes/
@@ -156,7 +157,8 @@ danhMucRouter.post("/danh-muc-dv", canDangNhap, chiCho("QUAN_TRI"), async (req, 
 | Quy tắc | Đúng | Sai |
 |---|---|---|
 | Tham số SQL dùng `$1, $2` | `pool.query("... WHERE id = $1", [id])` | `` pool.query(`... WHERE id = ${id}`) `` ← lỗ hổng SQL injection |
-| Lỗi trả theo mẫu `{ "loi", "truong" }` | `throw loi.saiDuLieu("Giá trần phải ≥ giá sàn", "gia_tran")` | `res.status(400).send("sai")` |
+| Lỗi trả theo mẫu `{ "status", "loi", "truong" }` | `throw loi.saiDuLieu("Giá trần phải ≥ giá sàn", "gia_tran")` | `res.status(400).send("sai")` |
+| Trả dữ liệu bằng `res.json(duLieu)`, **không tự bọc** | `res.json(rows)`: server tự gửi `{ "status": 200, "data": rows }` | `res.json({ status: 200, data: rows })` ← bị bọc 2 lần |
 | Mã HTTP đúng nghĩa | 201 khi tạo mới, 404 khi không có, 409 khi xung đột | Lỗi gì cũng 500 |
 | **Phân quyền ở server** | `chiCho("QUAN_TRI")` trên route | Chỉ ẩn nút trên app (thầy thử bằng Postman với tài khoản sai vai trò) |
 | **Mọi quyết định nghiệp vụ ở server** | Server tự tính `vuot_tran`, `thanh_tien`, hoa hồng | Tin số app gửi lên |
