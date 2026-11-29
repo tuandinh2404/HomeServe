@@ -75,6 +75,9 @@ public class ApiClient {
             retrofit = new Retrofit.Builder()
                     .baseUrl(BuildConfig.BASE_URL)                     // lấy từ build.gradle.kts
                     .client(client)
+                    // Đọc kết quả: bóc "data" trong { "status", "data" } rồi đổi sang object Java.
+                    // Phải đứng TRƯỚC Gson. Gson vẫn lo phần gửi lên (@Body → JSON).
+                    .addConverterFactory(new BocDataConverterFactory())
                     .addConverterFactory(GsonConverterFactory.create()) // JSON ↔ object Java
                     .build();
         }
