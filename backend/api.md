@@ -14,7 +14,8 @@ Base URL: `https://<ten-app>.onrender.com` (cập nhật sau khi deploy)
 | Tên trường JSON (gửi lên và trả về) | `snake_case`, trùng tên cột CSDL: `ho_ten`, `gia_tran` | Backend trả thẳng `rows` của `pg`, không phải đổi tên. Android dùng `@SerializedName`, Flutter đọc trong `fromJson`. **[CẦN CHỐT]** nếu nhóm muốn `camelCase` |
 | Tham số trên URL (query) | Giữ đúng như đề: `?trangThai=&khuVuc=`, `?tu=&den=` | Để giảng viên đối chiếu với đề dễ dàng |
 | Xác thực | Header `Authorization: Bearer <token>` | Token hết hạn sau 7 ngày. App nhận 401 thì đăng xuất và về màn đăng nhập |
-| Định dạng lỗi | `{ "loi": "Thông báo cho người dùng" }` | Lỗi kiểm tra dữ liệu có thể thêm `"truong": "email"` để app báo lỗi đúng ô nhập |
+| **Định dạng trả về** | Thành công: `{ "status": 200, "data": <dữ liệu> }` | `status` luôn bằng mã HTTP. `phanHoi.ts` tự bọc, route chỉ viết `res.json(duLieu)` |
+| **Định dạng lỗi** | `{ "status": 400, "loi": "Thông báo cho người dùng", "truong": "email" }` | `truong` chỉ có khi lỗi thuộc về một ô nhập, để app báo lỗi đúng ô |
 | Tiền | Số nguyên, đơn vị VND: `150000` | Không dùng số thập phân |
 | Ngày giờ | Chuỗi ISO 8601 có múi giờ: `2026-11-02T14:00:00+07:00` | |
 | Danh sách dài | `?trang=1&soLuong=20` (mặc định 1 và 20) | Chỉ áp dụng cho danh sách có thể dài: yêu cầu, đánh giá |
@@ -50,6 +51,8 @@ Base URL: `https://<ten-app>.onrender.com` (cập nhật sau khi deploy)
 ---
 
 ## 2. API của luồng đầu tiên (cho mốc tuần 11) — viết chi tiết
+
+> Các ví dụ "trả về" bên dưới là **phần nằm trong `data`**. Server thật gửi `{ "status": 200, "data": <ví dụ> }`. Ví dụ lỗi thì thêm `"status"` cạnh `"loi"`.
 
 ### GET /health
 Quyền: công khai · Phụ trách: A
