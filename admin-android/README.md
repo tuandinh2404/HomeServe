@@ -275,7 +275,8 @@ private void taiDuLieu() {
   ```
 - **Tiền** là số nguyên VND (`150000`). Dùng `long`, **không** dùng `double` hay `float`.
 - **Ngày giờ** là chuỗi ISO 8601: `2026-11-02T14:00:00+07:00`. Hiện ra màn hình dạng `14:00 · 02/11/2026`.
-- **Lỗi** có dạng `{ "loi": "Thông báo cho người dùng" }`. Nếu có thêm `"truong": "gia_tran"` thì báo lỗi ngay dưới ô nhập đó (`setError`), không dùng Toast.
+- **Kết quả thành công** có dạng `{ "status": 200, "data": <dữ liệu> }`. `BocDataConverterFactory` (gắn sẵn trong `ApiClient`) tự lấy phần `data`, nên interface vẫn viết `Call<List<DanhMuc>>`, `Call<KetQuaDangNhap>` như bình thường. Mã trạng thái đọc bằng `response.code()` / `response.isSuccessful()` (luôn bằng `status`).
+- **Lỗi** có dạng `{ "status": 400, "loi": "Thông báo cho người dùng" }`. Nếu có thêm `"truong": "gia_tran"` thì báo lỗi ngay dưới ô nhập đó (`setError`), không dùng Toast.
 - **Danh sách dài** (yêu cầu, khiếu nại) có phân trang `?trang=1&soLuong=20`. Cuộn tới cuối thì tải trang tiếp.
 
 ### Mã HTTP và app phải làm gì
