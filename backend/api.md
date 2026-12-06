@@ -148,6 +148,73 @@ Mọi đường dẫn trong bảng trên: không có token thì trả **401**; c
 
 ---
 
+### Báo cáo (chỉ `QUAN_TRI`) — Phụ trách: Tuấn
+
+Chung cho 3 báo cáo:
+- `?tu=YYYY-MM-DD&den=YYYY-MM-DD` tính theo **giờ Việt Nam**, lấy **trọn ngày `den`**. Không gửi `den` = hôm nay; không gửi `tu` = 30 ngày gần nhất. Tối đa 366 ngày. Sai dạng / `tu` sau `den` → 400 kèm `truong`.
+- `?soLuong=` (1–50, mặc định 10) cho danh sách top.
+- Kết quả luôn có `tu`, `den` đã dùng, để app hiện lại khoảng ngày.
+
+**GET /bao-cao/dich-vu-pho-bien** — dịch vụ được đặt nhiều nhất (đếm yêu cầu tạo trong khoảng ngày):
+```json
+{ "tu": "2026-11-07", "den": "2026-12-06", "tong_yeu_cau": 29,
+  "du_lieu": [ { "dich_vu_id": 17, "ten_dich_vu": "Nạp gas R410A", "ten_danh_muc": "Máy lạnh",
+                 "so_yeu_cau": 2, "so_hoan_tat": 1, "so_huy": 1 } ] }
+```
+`tong_yeu_cau` là tổng của MỌI dịch vụ (không chỉ top), để app tính phần trăm.
+
+**GET /bao-cao/thoi-gian-phan-hoi** — đơn vị **phút**, làm tròn 1 số lẻ. Hai chặng:
+quản trị = từ lúc khách tạo yêu cầu → lần phân công đầu tiên; thợ = từ lúc được phân công → lúc trả lời nhận / từ chối.
+```json
+{ "tu": "2026-11-01", "den": "2026-11-30",
+  "tong_quan": { "so_yeu_cau_da_phan_cong": 80, "tb_phut_phan_cong": 60, "so_yeu_cau_chua_phan_cong": 20,
+                 "so_luot_tho_tra_loi": 80, "tb_phut_tho_tra_loi": 60, "so_luot_tho_chua_tra_loi": 0 },
+  "theo_ngay": [ { "ngay": "2026-11-01", "so_yeu_cau_da_phan_cong": 1, "tb_phut_phan_cong": 60,
+                   "so_luot_tho_tra_loi": 1, "tb_phut_tho_tra_loi": 60 } ] }
+```
+`theo_ngay` có **đủ mọi ngày** trong khoảng (ngày không có dữ liệu: số = 0, trung bình = `null`) để vẽ biểu đồ đường liền mạch.
+
+**GET /bao-cao/tho-bi-khieu-nai** — thợ bị khiếu nại nhiều (khiếu nại gửi trong khoảng ngày, tính cho thợ đã nhận làm yêu cầu đó):
+```json
+{ "tu": "...", "den": "...", "tong_khieu_nai": 5,
+  "du_lieu": [ { "tho_id": 2, "ho_ten": "Thợ mẫu 1", "sdt": null, "ten_nghe": "Điện", "diem_tb": 4,
+                 "so_khieu_nai": 3, "so_chua_xu_ly": 2, "so_gia_vuot_tran": 1, "so_chat_luong": 1,
+                 "so_thai_do": 1, "so_khac": 0 } ] }
+```
+
+### Công nợ hoa hồng (chỉ `QUAN_TRI`) — Phụ trách: Tuấn
+
+Cách tính (VND, số nguyên): `hoa_hong_phat_sinh` = tổng `hoa_hong_san` của các yêu cầu thợ **đã nhận làm** và khách đã thanh toán · `da_nop` = tổng các lần thợ nộp · `con_no` = phát sinh − đã nộp.
+
+**GET /cong-no** (`?conNo=true` = chỉ thợ còn nợ) — mọi thợ, còn nợ nhiều nhất lên đầu:
+```json
+{ "tong_con_no": 140000,
+  "du_lieu": [ { "tho_id": 2, "ho_ten": "Thợ mẫu 1", "sdt": null, "so_don_da_thanh_toan": 3,
+                 "tong_doanh_thu": 1000000, "hoa_hong_phat_sinh": 100000, "da_nop": 0, "con_no": 100000 } ] }
+```
+
+**GET /tho/:id/cong-no** — 1 thợ: các số như trên + 50 lần thanh toán và 50 lần nộp gần nhất:
+```json
+{ "tho_id": 2, "ho_ten": "...", "hoa_hong_phat_sinh": 100000, "da_nop": 30000, "con_no": 70000, "...": "...",
+  "thanh_toan":  [ { "yeu_cau_id": 26, "ten_dich_vu": "...", "tong_tien": 500000, "ti_le_hoa_hong": 0.1,
+                     "hoa_hong_san": 50000, "hinh_thuc": "TIEN_MAT", "thoi_diem": "..." } ],
+  "lich_su_nop": [ { "id": 1, "so_tien": 30000, "ngay_nop": "...", "ghi_chu": "Tiền mặt đợt 1",
+                     "nguoi_ghi": "Quản trị HomeServe" } ] }
+```
+Lỗi: 400 `id` không phải số · 404 không có thợ này (kể cả id của khách / quản trị).
+
+**POST /tho/:id/nop-hoa-hong** — quản trị ghi nhận thợ đã nộp tiền:
+```json
+// Gửi lên
+{ "so_tien": 30000, "ghi_chu": "Tiền mặt đợt 1" }
+// 201
+{ "nop": { "id": 1, "tho_id": 2, "so_tien": 30000, "ngay_nop": "...", "ghi_chu": "...", "ghi_boi": 27 },
+  "cong_no": { "hoa_hong_phat_sinh": 100000, "da_nop": 30000, "con_no": 70000 } }
+```
+- `so_tien`: số nguyên dương, tối đa 100.000.000 / lần. `ghi_chu` không bắt buộc.
+- **Không cho nộp quá số còn nợ** → 409 `so_tien` "Số tiền lớn hơn công nợ còn lại (70.000 đ)". Chạy trong transaction và khóa dòng của thợ, nên 2 quản trị bấm cùng lúc cũng không nộp vượt.
+- `ghi_boi` lấy từ token của quản trị, không lấy từ app.
+
 ## 3. Các API còn lại — chỉ liệt kê, viết chi tiết khi tới lượt làm
 
 | Phương thức + đường dẫn | Quyền | Việc | Phụ trách |
@@ -174,10 +241,10 @@ Mọi đường dẫn trong bảng trên: không có token thì trả **401**; c
 | POST /khieu-nai | KHACH | Gửi khiếu nại, ví dụ giá vượt bảng giá | D |
 | GET /khieu-nai?trangThai= | QUAN_TRI | Danh sách khiếu nại | B |
 | PATCH /khieu-nai/:id/quyet-dinh | QUAN_TRI | Ghi quyết định xử lý | B |
-| GET /tho/:id/cong-no | QUAN_TRI | Hoa hồng và công nợ của một thợ | A |
-| GET /bao-cao/dich-vu-pho-bien?tu=&den= | QUAN_TRI | Dịch vụ được đặt nhiều nhất | A |
-| GET /bao-cao/thoi-gian-phan-hoi?tu=&den= | QUAN_TRI | Thời gian phản hồi trung bình | A |
-| GET /bao-cao/tho-bi-khieu-nai?tu=&den= | QUAN_TRI | Thợ bị khiếu nại nhiều | A |
+| GET /tho/:id/cong-no | QUAN_TRI | ✅ Đã làm, kèm `GET /cong-no` và `POST /tho/:id/nop-hoa-hong`: xem mục "Công nợ hoa hồng" ở trên | Tuấn |
+| GET /bao-cao/dich-vu-pho-bien?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
+| GET /bao-cao/thoi-gian-phan-hoi?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
+| GET /bao-cao/tho-bi-khieu-nai?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
 
 **[CẦN CHỐT]** để làm được điểm nhấn ①:
 - Mỗi dòng `bao_gia_chi_tiet` phải liên kết tới dịch vụ hoặc hạng mục nào để máy chủ biết so với `gia_tran` nào? Bảng đề gợi ý chỉ có cột chữ `hang_muc`.
