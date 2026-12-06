@@ -39,10 +39,6 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     }
   }
 
-  Future<void> _simulate() async {
-    await ApiService.simulateProgress(widget.requestId);
-    await _load();
-  }
 
   Future<void> _cancel() async {
     final ok = await showDialog<bool>(
@@ -105,24 +101,17 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             ),
             if (r.tho != null) ...[
               const SizedBox(height: 16),
-              _workerCard(r.tho!),
+              _workerCard(r.tho!, thoiGianDuKienToi: r.thoiGianDuKienToi),
             ],
             const SizedBox(height: 16),
             _timeline(r.trangThai),
             const SizedBox(height: 20),
             if (r.trangThai == 'CHO_NHAN' || r.trangThai == 'DA_NHAN') ...[
-              ElevatedButton.icon(
-                onPressed: _simulate,
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Mô phỏng thợ nhận việc (demo)'),
+              OutlinedButton(
+                onPressed: _cancel,
+                style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger, side: const BorderSide(color: AppTheme.danger)),
+                child: const Text('Hủy yêu cầu'),
               ),
-              const SizedBox(height: 10),
-              if (r.trangThai != 'DANG_LAM')
-                OutlinedButton(
-                  onPressed: _cancel,
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger, side: const BorderSide(color: AppTheme.danger)),
-                  child: const Text('Hủy yêu cầu'),
-                ),
             ],
             if (r.trangThai == 'DA_NHAN' || r.trangThai == 'DANG_LAM') ...[
               const SizedBox(height: 10),
@@ -165,17 +154,27 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
         ),
       );
 
-  Widget _workerCard(WorkerSummary w) {
+  Widget _workerCard(WorkerSummary w, {String? thoiGianDuKienToi}) {
+    final hasAvatar = w.anhDaiDien != null && w.anhDaiDien!.isNotEmpty;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(AppTheme.radius), boxShadow: [AppTheme.cardShadow]),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
-            child: const Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              width: 52,
+              height: 52,
+              color: AppTheme.primary.withValues(alpha: 0.1),
+              child: hasAvatar
+                  ? Image.network(
+                      w.anhDaiDien!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
+                    )
+                  : const Icon(Icons.person_rounded, color: AppTheme.primary, size: 28),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -193,6 +192,17 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                     Text('${w.soViecDaLam} việc đã làm', style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
+                if (thoiGianDuKienToi != null && thoiGianDuKienToi.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded, size: 13, color: AppTheme.muted),
+                        const SizedBox(width: 4),
+                        Text('Dự kiến tới: $thoiGianDuKienToi', style: Theme.of(context).textTheme.bodySmall),
+                      ],
+                    ),
+                  ),
                 if (w.khuVuc != null) Text(w.khuVuc!, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),

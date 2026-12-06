@@ -59,21 +59,23 @@ class RequestProvider extends ChangeNotifier {
 
   Future<ServiceRequest> create({
     required int dichVuId,
+    required int khuVucId,
     required String moTa,
     required String diaChi,
-    required String khuVuc,
-    double? lat,
-    double? lng,
-    String? thoiGianMongMuon,
+    required String thoiGianMongMuon,
+    String? anhUrl,
+    double? viDo,
+    double? kinhDo,
   }) async {
     final r = await ApiService.createRequest(
       dichVuId: dichVuId,
+      khuVucId: khuVucId,
       moTa: moTa,
       diaChi: diaChi,
-      khuVuc: khuVuc,
-      lat: lat,
-      lng: lng,
       thoiGianMongMuon: thoiGianMongMuon,
+      anhUrl: anhUrl,
+      viDo: viDo,
+      kinhDo: kinhDo,
     );
     requests.insert(0, r);
     notifyListeners();
@@ -93,11 +95,13 @@ class RequestProvider extends ChangeNotifier {
         moTa: r.moTa,
         hinhAnh: r.hinhAnh,
         diaChi: r.diaChi,
+        khuVucId: r.khuVucId,
         khuVuc: r.khuVuc,
         lat: r.lat,
         lng: r.lng,
         thoiGianMongMuon: r.thoiGianMongMuon,
         trangThai: 'HUY',
+        thoId: r.thoId,
         tho: r.tho,
         thoiGianDuKienToi: r.thoiGianDuKienToi,
         createdAt: r.createdAt,
