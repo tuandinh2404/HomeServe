@@ -1,10 +1,20 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
+import '../models/khu_vuc.dart';
 import '../models/service.dart';
 import '../models/service_request.dart';
 import '../models/user.dart';
 import '../utils/constants.dart';
 import 'mock_data.dart';
+
+class ApiException implements Exception {
+  final String message;
+  final String? truong;
+  ApiException(this.message, {this.truong});
+  @override
+  String toString() => message;
+}
 
 /// Lớp truy cập API. Mặc định dùng dữ liệu mẫu (mock) để UI chạy được
 /// ngay cả khi backend chưa deploy. Đặt [useMock] = false để gọi backend thật.
@@ -12,7 +22,7 @@ class ApiService {
   // Công tắc dữ liệu giả theo từng nhóm API. Nhóm nào backend đã làm xong thì đặt false.
   static bool mockAuth = false;     // đăng nhập, đăng ký, /auth/toi: server đã có
   static bool mockDanhMuc = false;  // danh mục, dịch vụ, bảng giá: server đã có
-  static bool mockYeuCau = true;    // yêu cầu, hủy...: chờ backend làm xong
+  static bool mockYeuCau = false;   // yêu cầu: dùng API thật
   static String baseUrl = AppConstants.apiBaseUrl;
   static String? token;
 
@@ -104,19 +114,43 @@ class ApiService {
     return Service.fromJson(jsonDecode(res.body));
   }
 
+  // ---------- Khu vực ----------
+  static Future<List<KhuVuc>> khuVucs() async {
+    final res = await http.get(Uri.parse('$baseUrl/khu-vuc'));
+    if (res.statusCode != 200) throw Exception(_err(res));
+    final list = jsonDecode(res.body) as List;
+    return list.map((e) => KhuVuc.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  // ---------- Tải ảnh ----------
+  static Future<String> uploadImage(String filePath) async {
+    final bytes = await File(filePath).readAsBytes();
+    final res = await http.post(
+      Uri.parse('$baseUrl/tai-len'),
+      headers: {
+        'Content-Type': 'image/jpeg',
+        if (token != null) 'Authorization': 'Bearer $token',
+      },
+      body: bytes,
+    );
+    if (res.statusCode != 201) throw _apiException(res);
+    final j = jsonDecode(res.body) as Map<String, dynamic>;
+    return j['url'] as String;
+  }
+
   // ---------- Yêu cầu ----------
   static final List<ServiceRequest> _mockRequests = [];
   static int _nextReqId = 1000;
 
   static Future<ServiceRequest> createRequest({
     required int dichVuId,
+    required int khuVucId,
     required String moTa,
     required String diaChi,
-    required String khuVuc,
-    double? lat,
-    double? lng,
-    String? thoiGianMongMuon,
-    List<String> hinhAnh = const [],
+    required String thoiGianMongMuon,
+    String? anhUrl,
+    double? viDo,
+    double? kinhDo,
   }) async {
     if (mockYeuCau) {
       await Future.delayed(const Duration(milliseconds: 700));
@@ -127,11 +161,12 @@ class ApiService {
         dichVuId: dichVuId,
         tenDichVu: sv.ten,
         moTa: moTa,
-        hinhAnh: hinhAnh,
+        hinhAnh: anhUrl != null && anhUrl.isNotEmpty ? [anhUrl] : const [],
         diaChi: diaChi,
-        khuVuc: khuVuc,
-        lat: lat,
-        lng: lng,
+        khuVucId: khuVucId,
+        khuVuc: '',
+        lat: viDo,
+        lng: kinhDo,
         thoiGianMongMuon: thoiGianMongMuon,
         trangThai: AppConstants.stChoNhan,
         createdAt: DateTime.now(),
@@ -139,22 +174,23 @@ class ApiService {
       _mockRequests.insert(0, r);
       return r;
     }
+    final body = <String, dynamic>{
+      'dich_vu_id': dichVuId,
+      'khu_vuc_id': khuVucId,
+      'mo_ta': moTa,
+      'dia_chi': diaChi,
+      'thoi_gian_mong_muon': thoiGianMongMuon,
+      if (anhUrl != null && anhUrl.isNotEmpty) 'anh_url': anhUrl,
+      if (viDo != null && kinhDo != null) 'vi_do': viDo,
+      if (viDo != null && kinhDo != null) 'kinh_do': kinhDo,
+    };
     final res = await http.post(
       Uri.parse('$baseUrl/yeu-cau'),
       headers: _headers(),
-      body: jsonEncode({
-        'dich_vu_id': dichVuId,
-        'mo_ta': moTa,
-        'dia_chi': diaChi,
-        'khu_vuc': khuVuc,
-        'lat': lat,
-        'lng': lng,
-        'thoi_gian_mong_muon': thoiGianMongMuon,
-        'hinh_anh': hinhAnh,
-      }),
+      body: jsonEncode(body),
     );
-    if (res.statusCode != 201) throw Exception(_err(res));
-    return ServiceRequest.fromJson(jsonDecode(res.body));
+    if (res.statusCode != 201) throw _apiException(res);
+    return ServiceRequest.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
   }
 
   static Future<List<ServiceRequest>> myRequests() async {
@@ -216,37 +252,22 @@ class ApiService {
     if (res.statusCode != 200) throw Exception(_err(res));
   }
 
-  // Mock: simulate worker assigned + quote after some time
-  static Future<void> simulateProgress(int id) async {
-    await Future.delayed(const Duration(seconds: 2));
-    final idx = _mockRequests.indexWhere((r) => r.id == id);
-    if (idx < 0) return;
-    final r = _mockRequests[idx];
-    _mockRequests[idx] = ServiceRequest(
-      id: r.id,
-      khachId: r.khachId,
-      dichVuId: r.dichVuId,
-      tenDichVu: r.tenDichVu,
-      moTa: r.moTa,
-      hinhAnh: r.hinhAnh,
-      diaChi: r.diaChi,
-      khuVuc: r.khuVuc,
-      lat: r.lat,
-      lng: r.lng,
-      thoiGianMongMuon: r.thoiGianMongMuon,
-      trangThai: AppConstants.stDaNhan,
-      tho: MockData.workers.first,
-      thoiGianDuKienToi: '30 phút',
-      createdAt: r.createdAt,
-    );
-  }
 
-  static String _err(http.Response res) {
+
+  static ApiException _apiException(http.Response res) {
     try {
       final j = jsonDecode(res.body);
-      return j['loi'] ?? 'Lỗi ${res.statusCode}';
+      if (j is Map<String, dynamic>) {
+        return ApiException(
+          (j['loi'] ?? 'Lỗi ${res.statusCode}').toString(),
+          truong: j['truong'] as String?,
+        );
+      }
+      return ApiException('Lỗi ${res.statusCode}');
     } catch (_) {
-      return 'Lỗi ${res.statusCode}';
+      return ApiException('Lỗi ${res.statusCode}');
     }
   }
+
+  static String _err(http.Response res) => _apiException(res).message;
 }
