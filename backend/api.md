@@ -71,11 +71,26 @@ Quyền: công khai · Phụ trách: A
 Lỗi: 400 khi thiếu email hoặc mật khẩu, email sai định dạng, mật khẩu dưới 6 ký tự · 409 khi email đã tồn tại.
 Tài khoản đăng ký qua API này **luôn có vai trò `KHACH`**. Máy chủ bỏ qua `vai_tro` nếu app gửi lên.
 
-**[CẦN CHỐT]** Thợ tạo tài khoản bằng cách nào? Có hai phương án:
-(a) Thợ tự đăng ký trên app Android, gửi kèm hồ sơ; tài khoản ở trạng thái `CHO_DUYET` cho tới khi quản trị duyệt.
-(b) Quản trị tạo tài khoản thợ, thợ chỉ đăng nhập.
-Đề có yêu cầu "duyệt hồ sơ thợ", nên phương án (a) sát đề hơn.
-Nếu chọn (a), cần chốt thêm: thợ chưa được duyệt mà đăng nhập thì trả 403, hay vẫn cho đăng nhập nhưng không cho nhận việc?
+**Đã chốt:** thợ **tự đăng ký** bằng API riêng `POST /auth/dang-ky-tho` bên dưới (phương án sát đề vì có bước "duyệt hồ sơ thợ"). Thợ chưa duyệt **vẫn đăng nhập được** nhưng **chưa được giao việc**.
+
+### POST /auth/dang-ky-tho
+Quyền: công khai · Phụ trách: Tuấn
+```json
+// Gửi lên
+{ "email": "tho.moi@gmail.com", "mat_khau": "123456", "ho_ten": "Trần Văn Thợ", "sdt": "0901234567",
+  "nghe_id": 1, "khu_vuc_id": 3, "kinh_nghiem_nam": 5,
+  "chung_chi_url": "https://...", "giay_to_url": "https://..." }
+// 201 (phần trong "data")
+{ "id": 31, "email": "tho.moi@gmail.com", "ho_ten": "Trần Văn Thợ", "vai_tro": "THO",
+  "ho_so": { "id": 28, "nghe_id": 1, "khu_vuc_id": 3, "kinh_nghiem_nam": 5, "trang_thai_duyet": "CHO_DUYET" } }
+```
+- Tạo **tài khoản `THO` + hồ sơ `CHO_DUYET` trong 1 transaction**: lỗi ở bước nào thì không tạo gì cả.
+- `sdt` **bắt buộc** (10–11 số, bắt đầu bằng 0). `nghe_id` = id danh mục (`GET /danh-muc-dv`), `khu_vuc_id` = id khu vực. `kinh_nghiem_nam` 0–60, không gửi thì là 0.
+- `chung_chi_url`, `giay_to_url` không bắt buộc, phải là link `https` (tải ảnh lên bằng `POST /tai-len` trước).
+- Máy chủ bỏ qua `vai_tro` app gửi lên. Đăng ký xong, app gọi `POST /auth/dang-nhap` để lấy token.
+- Thợ chưa duyệt: `GET /yeu-cau/:id/tho-phu-hop` không trả thợ này cho tới khi quản trị duyệt bằng `PATCH /ho-so-tho/:id/duyet`.
+
+Lỗi (luôn có `truong`): 400 thiếu / sai `email`, `mat_khau`, `ho_ten`, `sdt`, `nghe_id`, `khu_vuc_id`, `kinh_nghiem_nam`, `chung_chi_url`, `giay_to_url`; nghề hoặc khu vực không có → 400 đúng ô đó · 409 `email` khi email đã được đăng ký.
 
 ### POST /auth/dang-nhap
 Quyền: công khai · Phụ trách: A
