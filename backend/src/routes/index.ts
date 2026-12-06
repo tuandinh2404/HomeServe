@@ -13,6 +13,7 @@ import { taiLenRouter } from "./taiLen.js";
 import { danhGiaRouter } from "./danhGia.js";
 import { khieuNaiRouter } from "./khieuNai.js";
 import { baoCaoRouter } from "./baoCao.js";
+import { congNoRouter } from "./congNo.js";
 
 // Gom mọi router lại một chỗ. Mỗi tính năng 1 file trong routes/, mỗi người sửa file của mình.
 // Đường dẫn đầy đủ viết NGAY TRONG từng file (vd danhMucRouter.get("/danh-muc-dv", ...)),
@@ -33,3 +34,4 @@ apiRouter.use(taiLenRouter);
 apiRouter.use(danhGiaRouter);
 apiRouter.use(khieuNaiRouter);
 apiRouter.use(baoCaoRouter);
+apiRouter.use(congNoRouter);

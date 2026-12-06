@@ -182,6 +182,39 @@ quản trị = từ lúc khách tạo yêu cầu → lần phân công đầu ti
                  "so_thai_do": 1, "so_khac": 0 } ] }
 ```
 
+### Công nợ hoa hồng (chỉ `QUAN_TRI`) — Phụ trách: Tuấn
+
+Cách tính (VND, số nguyên): `hoa_hong_phat_sinh` = tổng `hoa_hong_san` của các yêu cầu thợ **đã nhận làm** và khách đã thanh toán · `da_nop` = tổng các lần thợ nộp · `con_no` = phát sinh − đã nộp.
+
+**GET /cong-no** (`?conNo=true` = chỉ thợ còn nợ) — mọi thợ, còn nợ nhiều nhất lên đầu:
+```json
+{ "tong_con_no": 140000,
+  "du_lieu": [ { "tho_id": 2, "ho_ten": "Thợ mẫu 1", "sdt": null, "so_don_da_thanh_toan": 3,
+                 "tong_doanh_thu": 1000000, "hoa_hong_phat_sinh": 100000, "da_nop": 0, "con_no": 100000 } ] }
+```
+
+**GET /tho/:id/cong-no** — 1 thợ: các số như trên + 50 lần thanh toán và 50 lần nộp gần nhất:
+```json
+{ "tho_id": 2, "ho_ten": "...", "hoa_hong_phat_sinh": 100000, "da_nop": 30000, "con_no": 70000, "...": "...",
+  "thanh_toan":  [ { "yeu_cau_id": 26, "ten_dich_vu": "...", "tong_tien": 500000, "ti_le_hoa_hong": 0.1,
+                     "hoa_hong_san": 50000, "hinh_thuc": "TIEN_MAT", "thoi_diem": "..." } ],
+  "lich_su_nop": [ { "id": 1, "so_tien": 30000, "ngay_nop": "...", "ghi_chu": "Tiền mặt đợt 1",
+                     "nguoi_ghi": "Quản trị HomeServe" } ] }
+```
+Lỗi: 400 `id` không phải số · 404 không có thợ này (kể cả id của khách / quản trị).
+
+**POST /tho/:id/nop-hoa-hong** — quản trị ghi nhận thợ đã nộp tiền:
+```json
+// Gửi lên
+{ "so_tien": 30000, "ghi_chu": "Tiền mặt đợt 1" }
+// 201
+{ "nop": { "id": 1, "tho_id": 2, "so_tien": 30000, "ngay_nop": "...", "ghi_chu": "...", "ghi_boi": 27 },
+  "cong_no": { "hoa_hong_phat_sinh": 100000, "da_nop": 30000, "con_no": 70000 } }
+```
+- `so_tien`: số nguyên dương, tối đa 100.000.000 / lần. `ghi_chu` không bắt buộc.
+- **Không cho nộp quá số còn nợ** → 409 `so_tien` "Số tiền lớn hơn công nợ còn lại (70.000 đ)". Chạy trong transaction và khóa dòng của thợ, nên 2 quản trị bấm cùng lúc cũng không nộp vượt.
+- `ghi_boi` lấy từ token của quản trị, không lấy từ app.
+
 ## 3. Các API còn lại — chỉ liệt kê, viết chi tiết khi tới lượt làm
 
 | Phương thức + đường dẫn | Quyền | Việc | Phụ trách |
@@ -208,7 +241,7 @@ quản trị = từ lúc khách tạo yêu cầu → lần phân công đầu ti
 | POST /khieu-nai | KHACH | Gửi khiếu nại, ví dụ giá vượt bảng giá | D |
 | GET /khieu-nai?trangThai= | QUAN_TRI | Danh sách khiếu nại | B |
 | PATCH /khieu-nai/:id/quyet-dinh | QUAN_TRI | Ghi quyết định xử lý | B |
-| GET /tho/:id/cong-no | QUAN_TRI | Hoa hồng và công nợ của một thợ | A |
+| GET /tho/:id/cong-no | QUAN_TRI | ✅ Đã làm, kèm `GET /cong-no` và `POST /tho/:id/nop-hoa-hong`: xem mục "Công nợ hoa hồng" ở trên | Tuấn |
 | GET /bao-cao/dich-vu-pho-bien?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
 | GET /bao-cao/thoi-gian-phan-hoi?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
 | GET /bao-cao/tho-bi-khieu-nai?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
