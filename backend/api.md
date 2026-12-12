@@ -225,9 +225,9 @@ Lỗi: 400 `id` không phải số · 404 không có thợ này (kể cả id c�
 | POST /tai-len | đã đăng nhập | Tải ảnh hoặc video ngắn lên Supabase Storage, trả về URL. Máy chủ giới hạn loại tệp và dung lượng | C |
 | POST /yeu-cau | KHACH | Tạo yêu cầu: dịch vụ, mô tả, ảnh/video, địa chỉ, khu vực, tọa độ, thời gian mong muốn | C |
 | GET /yeu-cau/cua-toi | KHACH | Danh sách đơn của khách | D |
-| GET /yeu-cau/:id | chủ đơn, thợ được gán, QUAN_TRI | Chi tiết đơn; thợ được gán (tên, ảnh, số sao, số việc đã làm); thời gian thợ dự kiến tới; báo giá | D |
+| GET /yeu-cau/:id | chủ đơn, thợ được gán, QUAN_TRI | Chi tiết đơn; thợ được gán (tên, ảnh, số sao, số việc đã làm); thời gian thợ dự kiến tới; `bao_gia[]` gồm hạng mục, số lượng, đơn giá, thành tiền và cờ `vuot_tran` | D |
 | PATCH /yeu-cau/:id/huy | KHACH (chủ đơn) | Hủy đơn khi chưa ở `DANG_LAM` | D |
-| GET /yeu-cau?trangThai=&khuVuc= | QUAN_TRI | Bàn phân việc | B |
+| GET /yeu-cau?trangThai=&khuVuc=&trang=&soLuong= | QUAN_TRI | Bàn phân việc; trả `{ du_lieu, tong }`, mỗi yêu cầu có dịch vụ, khu vực, tên khách, địa chỉ, lịch hẹn, trạng thái và thời điểm tạo | B |
 | GET /yeu-cau/:id/tho-phu-hop | QUAN_TRI | **Điểm nhấn ②**: thợ đúng nghề, đúng khu vực, sắp theo số sao | B |
 | PATCH /yeu-cau/:id/phan-cong | QUAN_TRI | Gán thợ cho yêu cầu (dùng transaction) | B |
 | GET /tho/toi/viec | THO | Việc được giao cho thợ | A |
