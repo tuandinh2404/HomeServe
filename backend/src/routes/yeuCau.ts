@@ -179,7 +179,7 @@ yeuCauRouter.get(
       giaTri: unknown,
       macDinh: number,
       toiDa: number,
-      cot: string,
+      cot: string,                                                                    
     ): number {
       if (giaTri === undefined) return macDinh;
 
@@ -226,6 +226,121 @@ yeuCauRouter.get(
     );
 
     res.json(rows);
+  },
+);
+// Quản trị xem danh sách yêu cầu, có lọc và phân trang.
+yeuCauRouter.get(
+  "/yeu-cau",
+  canDangNhap,
+  chiCho("QUAN_TRI"),
+  async (req, res) => {
+    const cacTrangThai = [
+      "CHO_NHAN",
+      "DA_NHAN",
+      "DANG_LAM",
+      "HOAN_TAT",
+      "HUY",
+    ];
+
+    const trangThai = req.query.trangThai;
+
+    if (
+      trangThai !== undefined &&
+      (typeof trangThai !== "string" || !cacTrangThai.includes(trangThai))
+    ) {
+      throw loi.saiDuLieu("Trạng thái không hợp lệ", "trangThai");
+    }
+
+    const khuVucRaw = req.query.khuVuc;
+    let khuVuc: number | undefined;
+
+    if (khuVucRaw !== undefined) {
+      if (typeof khuVucRaw !== "string" || !/^\d+$/.test(khuVucRaw)) {
+        throw loi.saiDuLieu("Khu vực phải là mã số hợp lệ", "khuVuc");
+      }
+
+      khuVuc = Number(khuVucRaw);
+
+      if (!Number.isSafeInteger(khuVuc) || khuVuc < 1) {
+        throw loi.saiDuLieu("Khu vực phải là số nguyên dương", "khuVuc");
+      }
+    }
+
+    function docTrang(
+      giaTri: unknown,
+      macDinh: number,
+      toiDa: number,
+      tenTruong: string,
+    ): number {
+      if (giaTri === undefined) return macDinh;
+
+      if (typeof giaTri !== "string" || !/^\d+$/.test(giaTri)) {
+        throw loi.saiDuLieu(`${tenTruong} không hợp lệ`, tenTruong);
+      }
+
+      const so = Number(giaTri);
+      if (!Number.isSafeInteger(so) || so < 1 || so > toiDa) {
+        throw loi.saiDuLieu(`${tenTruong} không hợp lệ`, tenTruong);
+      }
+
+      return so;
+    }
+
+    const trang = docTrang(req.query.trang, 1, 2147483647, "trang");
+    const soLuong = docTrang(req.query.soLuong, 20, 100, "soLuong");
+    const boQua = (trang - 1) * soLuong;
+
+    const dieuKien: string[] = [];
+    const thamSo: unknown[] = [];
+
+    if (trangThai !== undefined) {
+      thamSo.push(trangThai);
+      dieuKien.push(`yc.trang_thai = $${thamSo.length}`);
+    }
+
+    if (khuVuc !== undefined) {
+      thamSo.push(khuVuc);
+      dieuKien.push(`yc.khu_vuc_id = $${thamSo.length}`);
+    }
+
+    const whereSql = dieuKien.length
+      ? `WHERE ${dieuKien.join(" AND ")}`
+      : "";
+
+    const dem = await pool.query(
+      `SELECT COUNT(*)::int AS tong
+       FROM yeu_cau yc
+       ${whereSql}`,
+      thamSo,
+    );
+
+    const thamSoDanhSach = [...thamSo, soLuong, boQua];
+
+    const { rows } = await pool.query(
+      `SELECT
+         yc.id,
+         dv.ten AS ten_dich_vu,
+         kv.ten AS ten_khu_vuc,
+         nd.ho_ten AS ten_khach,
+         yc.dia_chi,
+         yc.thoi_gian_mong_muon,
+         yc.trang_thai,
+         yc.tao_luc
+       FROM yeu_cau yc
+       JOIN dich_vu dv ON dv.id = yc.dich_vu_id
+       JOIN khu_vuc kv ON kv.id = yc.khu_vuc_id
+       JOIN nguoi_dung nd ON nd.id = yc.khach_id
+       ${whereSql}
+       ORDER BY yc.tao_luc DESC, yc.id DESC
+       LIMIT $${thamSoDanhSach.length - 1}
+       OFFSET $${thamSoDanhSach.length}`,
+      thamSoDanhSach,
+    );
+
+    res.json({
+      du_lieu: rows,
+      tong: Number(dem.rows[0]?.tong ?? 0),
+    });
   },
 );
 

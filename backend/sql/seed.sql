@@ -79,7 +79,7 @@ FROM (VALUES
   ('Khóa - Cửa', 'Lắp tay co thủy lực', 'Lắp tay đóng cửa tự động', 'cái', 150000, 300000)
 ) AS v (danh_muc, ten, mo_ta, don_vi, gia_san, gia_tran)
 JOIN danh_muc_dv dm ON dm.ten = v.danh_muc
-ORDER BY dm.id, v.ten;
+ORDER BY dm.id, CASE WHEN v.ten = 'Thay ổ cắm' THEN 0 ELSE 1 END, v.ten;
   
   -- Mục 8: dữ liệu mẫu cho cơ sở dữ liệu demo mới.
 BEGIN;
@@ -112,6 +112,12 @@ BEGIN
   INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro)
   VALUES ('seed8-khach@example.invalid', 'SEED_NO_LOGIN', 'Khách mẫu', 'KHACH')
   RETURNING id INTO khach_mau_id;
+
+  -- Tạo thêm khách mẫu để có tối thiểu 10 khách trong dữ liệu demo.
+  INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro)
+  SELECT format('seed8-khach-%s@example.invalid', i), 'SEED_NO_LOGIN',
+         format('Khách mẫu %s', i), 'KHACH'
+  FROM generate_series(1, 9) AS i;
 
   -- Mỗi thợ được gắn với một dịch vụ thuộc đúng nghề của mình.
   FOR i IN 1..25 LOOP
@@ -182,11 +188,47 @@ BEGIN
         lich_hen_mau, tao_luc_mau + interval '1 hour',
         tao_luc_mau + interval '2 hours'
       );
+
+      -- Mỗi việc đã giao có báo giá; một số báo giá vượt trần để demo quản trị xem xét.
+      INSERT INTO bao_gia_chi_tiet (
+        yeu_cau_id, tho_id, dich_vu_id, hang_muc,
+        so_luong, don_gia, vuot_tran, tao_luc
+      )
+      SELECT
+        yeu_cau_mau_id, tho_mau_id, dv.id,
+        format('Công sửa chữa mẫu %s', i),
+        1 + i % 2,
+        CASE WHEN i % 7 = 0 THEN dv.gia_tran + 50000
+             ELSE GREATEST(dv.gia_san, dv.gia_tran / 2) END,
+        i % 7 = 0,
+        tao_luc_mau + interval '3 hours'
+      FROM dich_vu dv
+      WHERE dv.id = dich_vu_mau_ids[vi_tri_tho];
     END IF;
 
     -- 40 đơn hoàn tất, mỗi đơn có hai đánh giá.
     IF trang_thai_don = 'HOAN_TAT' THEN
       diem_khach := 3 + i % 3;
+
+      -- Các yêu cầu hoàn tất có thanh toán tương ứng với tổng báo giá và cấu hình sàn.
+      INSERT INTO thanh_toan (
+        yeu_cau_id, tong_tien, ti_le_hoa_hong, hoa_hong_san,
+        hinh_thuc, thoi_diem
+      )
+      SELECT
+        yeu_cau_mau_id,
+        tong.tong_tien,
+        cfg.gia_tri::numeric,
+        round(tong.tong_tien * cfg.gia_tri::numeric)::integer,
+        'TIEN_MAT',
+        lich_hen_mau
+      FROM (
+        SELECT sum(thanh_tien)::integer AS tong_tien
+        FROM bao_gia_chi_tiet
+        WHERE yeu_cau_id = yeu_cau_mau_id
+      ) AS tong
+      CROSS JOIN cau_hinh cfg
+      WHERE cfg.khoa = 'ti_le_hoa_hong';
 
       INSERT INTO danh_gia (
         yeu_cau_id, nguoi_danh_gia_id, nguoi_duoc_danh_gia_id,
