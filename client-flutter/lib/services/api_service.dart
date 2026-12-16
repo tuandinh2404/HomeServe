@@ -254,6 +254,15 @@ class ApiService {
 
 
 
+  static Future<void> pay({required int yeuCauId, required String hinhThuc}) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/thanh-toan'),
+      headers: _headers(),
+      body: jsonEncode({'yeu_cau_id': yeuCauId, 'hinh_thuc': hinhThuc}),
+    );
+    if (res.statusCode != 201 && res.statusCode != 200) throw _apiException(res);
+  }
+
   // Server trả { status, data }. Hàm này lấy phần data để các hàm trên đọc như cũ.
   // Nếu server cũ (không có data) thì trả nguyên kết quả.
   static dynamic _data(http.Response res) {
