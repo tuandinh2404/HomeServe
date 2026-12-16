@@ -1,0 +1,23 @@
+<resources>
+    <!-- Tab "Báo cáo" [Tuấn]: 2 tab con + chữ trên màn thống kê / công nợ.
+         Để file riêng theo quy tắc README, không thêm vào strings.xml chung. -->
+    <string name="bao_cao_thong_ke">Thống kê</string>
+    <string name="bao_cao_cong_no">Công nợ</string>
+    <string name="bc_7_ngay">7 ngày</string>
+    <string name="bc_30_ngay">30 ngày</string>
+    <string name="bc_90_ngay">90 ngày</string>
+    <string name="bc_1_nam">1 năm</string>
+    <string name="bc_dich_vu_pho_bien">Dịch vụ được đặt nhiều</string>
+    <string name="bc_thoi_gian_phan_hoi">Thời gian phản hồi</string>
+    <string name="bc_tho_bi_khieu_nai">Thợ bị khiếu nại nhiều</string>
+    <string name="bc_phan_cong">Quản trị phân công</string>
+    <string name="bc_tho_tra_loi">Thợ trả lời</string>
+    <string name="cn_tong_con_no">Tổng hoa hồng thợ còn nợ</string>
+    <string name="cn_chi_tho_con_no">Chỉ thợ còn nợ</string>
+    <string name="cn_phat_sinh">Hoa hồng phát sinh</string>
+    <string name="cn_da_nop">Đã nộp</string>
+    <string name="cn_con_no">Còn nợ</string>
+    <string name="cn_ghi_nop">Ghi nộp tiền</string>
+    <string name="cn_so_tien">Số tiền nộp (đ)</string>
+    <string name="cn_ghi_chu">Ghi chú (không bắt buộc)</string>
+</resources>
