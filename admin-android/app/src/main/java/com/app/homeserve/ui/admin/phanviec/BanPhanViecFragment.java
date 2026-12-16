@@ -16,18 +16,30 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.LoiApiHelper;
+import com.app.homeserve.common.StateView;
+import com.app.homeserve.data.api.ApiClient;
+import com.app.homeserve.data.api.YeuCauApi;
+import com.app.homeserve.data.model.DanhSachYeuCau;
+import com.app.homeserve.data.model.ThoPhuHop;
 import com.app.homeserve.data.model.YeuCau;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-// Bàn phân việc (tab "Phân việc" của Quản trị).
-// Chuyển từ MainActivity cũ sang: onCreate → onViewCreated, MainActivity.this → requireContext().
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class BanPhanViecFragment extends Fragment {
 
     private RecyclerView recyclerView;
+    private StateView stateView;
     private YeuCauAdapter adapter;
     private List<YeuCau> danhSachYeuCau;
+    private YeuCauApi yeuCauApi;
 
     public BanPhanViecFragment() {
         super(R.layout.fragment_admin_phanviec);
@@ -35,46 +47,147 @@ public class BanPhanViecFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
         recyclerView = view.findViewById(R.id.recyclerViewYeuCau);
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        stateView = view.findViewById(R.id.state_view);
 
-        // 1. Tạo dữ liệu giả để test
+        yeuCauApi = ApiClient.get(requireContext()).create(YeuCauApi.class);
         danhSachYeuCau = new ArrayList<>();
-        danhSachYeuCau.add(new YeuCau(1, "Sửa máy lạnh không lạnh", "Phòng 101, Chung cư X", "14:00, Hôm nay", "Chờ nhận"));
-        danhSachYeuCau.add(new YeuCau(2, "Thay ống nước bị bục", "123 Lê Lợi, Quận 1", "Càng sớm càng tốt", "Chờ nhận"));
-        danhSachYeuCau.add(new YeuCau(3, "Sửa chập điện", "45 Nguyễn Trãi, Quận 5", "18:00, 10/11/2026", "Đang xử lý"));
 
-        // 2. Khởi tạo Adapter và gắn sự kiện bấm vào từng thẻ Yêu Cầu
-        adapter = new YeuCauAdapter(danhSachYeuCau, yeuCau -> {
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-            View dialogView = getLayoutInflater().inflate(R.layout.dialog_phan_cong, null);
-            builder.setView(dialogView);
-            AlertDialog dialog = builder.create();
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new YeuCauAdapter(danhSachYeuCau, this::moDialogPhanCong);
+        recyclerView.setAdapter(adapter);
 
-            TextView tvChiTiet = dialogView.findViewById(R.id.tvChiTietSuaChua);
-            Spinner spinnerTho = dialogView.findViewById(R.id.spinnerTho);
-            Button btnHuy = dialogView.findViewById(R.id.btnHuy);
-            Button btnGiaoViec = dialogView.findViewById(R.id.btnGiaoViec);
+        if (stateView != null) {
+            stateView.setOnThuLai(this::taiDanhSachYeuCau);
+        }
 
-            tvChiTiet.setText(yeuCau.tenDichVu + " - " + yeuCau.diaChi);
+        taiDanhSachYeuCau();
+    }
 
-            // Đổ danh sách thợ giả lập
-            String[] danhSachTho = {"Nguyễn Văn A (5 sao)", "Trần Văn B (4.5 sao)", "Lê Văn C (4 sao)"};
-            ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
-                    requireContext(), android.R.layout.simple_spinner_dropdown_item, danhSachTho);
-            spinnerTho.setAdapter(spinnerAdapter);
+    private void taiDanhSachYeuCau() {
+        if (stateView != null) stateView.showLoading();
 
-            btnHuy.setOnClickListener(v -> dialog.dismiss());
-            btnGiaoViec.setOnClickListener(v -> {
-                Toast.makeText(requireContext(),
-                        "Đã gán việc cho: " + spinnerTho.getSelectedItem().toString(),
-                        Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
-            });
+        yeuCauApi.layYeuCauChoNhan("CHO_NHAN", 1, 20).enqueue(new Callback<DanhSachYeuCau>() {
+            @Override
+            public void onResponse(@NonNull Call<DanhSachYeuCau> call, @NonNull Response<DanhSachYeuCau> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    List<YeuCau> ds = response.body().duLieu;
+                    danhSachYeuCau.clear();
+                    if (ds != null) {
+                        danhSachYeuCau.addAll(ds);
+                    }
+                    adapter.notifyDataSetChanged();
 
-            dialog.show();
+                    if (stateView != null) {
+                        if (danhSachYeuCau.isEmpty()) {
+                            stateView.showEmpty("Không có yêu cầu nào đang chờ nhận");
+                        } else {
+                            stateView.showContent();
+                        }
+                    }
+                } else {
+                    if (stateView != null) {
+                        stateView.showError(LoiApiHelper.thongBao(response));
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DanhSachYeuCau> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                if (stateView != null) {
+                    stateView.showError(LoiApiHelper.LOI_MANG);
+                }
+            }
+        });
+    }
+
+    private void moDialogPhanCong(YeuCau yeuCau) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_phan_cong, null);
+        builder.setView(dialogView);
+        AlertDialog dialog = builder.create();
+
+        TextView tvChiTiet = dialogView.findViewById(R.id.tvChiTietSuaChua);
+        Spinner spinnerTho = dialogView.findViewById(R.id.spinnerTho);
+        Button btnHuy = dialogView.findViewById(R.id.btnHuy);
+        Button btnGiaoViec = dialogView.findViewById(R.id.btnGiaoViec);
+
+        String tenDv = yeuCau.tenDichVu != null ? yeuCau.tenDichVu : ("Yêu cầu #" + yeuCau.id);
+        String diaChi = yeuCau.diaChi != null ? yeuCau.diaChi : "";
+        tvChiTiet.setText(tenDv + " - " + diaChi);
+
+        List<ThoPhuHop> danhSachTho = new ArrayList<>();
+        ArrayAdapter<ThoPhuHop> spinnerAdapter = new ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_spinner_dropdown_item, danhSachTho);
+        spinnerTho.setAdapter(spinnerAdapter);
+
+        btnGiaoViec.setEnabled(false);
+        btnHuy.setOnClickListener(v -> dialog.dismiss());
+
+        yeuCauApi.layThoPhuHop(yeuCau.id).enqueue(new Callback<List<ThoPhuHop>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<ThoPhuHop>> call, @NonNull Response<List<ThoPhuHop>> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    danhSachTho.clear();
+                    danhSachTho.addAll(response.body());
+                    spinnerAdapter.notifyDataSetChanged();
+
+                    if (danhSachTho.isEmpty()) {
+                        Toast.makeText(requireContext(), "Chưa có thợ phù hợp", Toast.LENGTH_SHORT).show();
+                    } else {
+                        btnGiaoViec.setEnabled(true);
+                    }
+                } else {
+                    Toast.makeText(requireContext(), LoiApiHelper.thongBao(response), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<ThoPhuHop>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), LoiApiHelper.LOI_MANG, Toast.LENGTH_SHORT).show();
+            }
         });
 
-        recyclerView.setAdapter(adapter);
+        btnGiaoViec.setOnClickListener(v -> {
+            ThoPhuHop thoDuocChon = (ThoPhuHop) spinnerTho.getSelectedItem();
+            if (thoDuocChon == null) {
+                Toast.makeText(requireContext(), "Vui lòng chọn thợ", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            guiPhanCongTho(yeuCau.id, thoDuocChon.id, dialog);
+        });
+
+        dialog.show();
+    }
+
+    private void guiPhanCongTho(int yeuCauId, int thoId, AlertDialog dialog) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("tho_id", thoId);
+
+        yeuCauApi.phanCongTho(yeuCauId, body).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "Đã phân công thợ thành công", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    taiDanhSachYeuCau();
+                } else {
+                    Toast.makeText(requireContext(), LoiApiHelper.thongBao(response), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), LoiApiHelper.LOI_MANG, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
