@@ -47,7 +47,7 @@ class ApiService {
       body: jsonEncode({'email': email, 'mat_khau': matKhau}),
     );
     if (res.statusCode != 200) throw Exception(_err(res));
-    final j = jsonDecode(res.body);
+    final j = _data(res);
     token = j['token'];
     return User.fromJson(j['nguoi_dung']);
   }
@@ -63,7 +63,7 @@ class ApiService {
       body: jsonEncode({'email': email, 'mat_khau': matKhau, 'ho_ten': hoTen, 'sdt': sdt}),
     );
     if (res.statusCode != 201) throw Exception(_err(res));
-    return User.fromJson(jsonDecode(res.body));
+    return User.fromJson(_data(res));
   }
 
   static Future<User?> me() async {
@@ -74,7 +74,7 @@ class ApiService {
     if (token == null) return null;
     final res = await http.get(Uri.parse('$baseUrl/auth/toi'), headers: _headers());
     if (res.statusCode != 200) return null;
-    return User.fromJson(jsonDecode(res.body));
+    return User.fromJson(_data(res));
   }
 
   // ---------- Danh mục / dịch vụ ----------
@@ -85,7 +85,7 @@ class ApiService {
     }
     final res = await http.get(Uri.parse('$baseUrl/danh-muc-dv'));
     if (res.statusCode != 200) throw Exception(_err(res));
-    final list = jsonDecode(res.body) as List;
+    final list = _data(res) as List;
     return list.map((e) => ServiceCategory.fromJson(e)).toList();
   }
 
@@ -100,7 +100,7 @@ class ApiService {
     );
     final res = await http.get(uri);
     if (res.statusCode != 200) throw Exception(_err(res));
-    final list = jsonDecode(res.body) as List;
+    final list = _data(res) as List;
     return list.map((e) => Service.fromJson(e)).toList();
   }
 
@@ -111,14 +111,14 @@ class ApiService {
     }
     final res = await http.get(Uri.parse('$baseUrl/dich-vu/$id/bang-gia'));
     if (res.statusCode != 200) throw Exception(_err(res));
-    return Service.fromJson(jsonDecode(res.body));
+    return Service.fromJson(_data(res));
   }
 
   // ---------- Khu vực ----------
   static Future<List<KhuVuc>> khuVucs() async {
     final res = await http.get(Uri.parse('$baseUrl/khu-vuc'));
     if (res.statusCode != 200) throw Exception(_err(res));
-    final list = jsonDecode(res.body) as List;
+    final list = _data(res) as List;
     return list.map((e) => KhuVuc.fromJson(e as Map<String, dynamic>)).toList();
   }
 
@@ -134,7 +134,7 @@ class ApiService {
       body: bytes,
     );
     if (res.statusCode != 201) throw _apiException(res);
-    final j = jsonDecode(res.body) as Map<String, dynamic>;
+    final j = _data(res) as Map<String, dynamic>;
     return j['url'] as String;
   }
 
@@ -190,7 +190,7 @@ class ApiService {
       body: jsonEncode(body),
     );
     if (res.statusCode != 201) throw _apiException(res);
-    return ServiceRequest.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    return ServiceRequest.fromJson(_data(res) as Map<String, dynamic>);
   }
 
   static Future<List<ServiceRequest>> myRequests() async {
@@ -200,7 +200,7 @@ class ApiService {
     }
     final res = await http.get(Uri.parse('$baseUrl/yeu-cau/cua-toi'), headers: _headers());
     if (res.statusCode != 200) throw Exception(_err(res));
-    final list = jsonDecode(res.body) as List;
+    final list = _data(res) as List;
     return list.map((e) => ServiceRequest.fromJson(e)).toList();
   }
 
@@ -219,7 +219,7 @@ class ApiService {
     }
     final res = await http.get(Uri.parse('$baseUrl/yeu-cau/$id'), headers: _headers());
     if (res.statusCode != 200) throw Exception(_err(res));
-    return ServiceRequest.fromJson(jsonDecode(res.body));
+    return ServiceRequest.fromJson(_data(res));
   }
 
   static Future<void> cancelRequest(int id) async {
@@ -253,6 +253,23 @@ class ApiService {
   }
 
 
+
+  static Future<void> pay({required int yeuCauId, required String hinhThuc}) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/thanh-toan'),
+      headers: _headers(),
+      body: jsonEncode({'yeu_cau_id': yeuCauId, 'hinh_thuc': hinhThuc}),
+    );
+    if (res.statusCode != 201 && res.statusCode != 200) throw _apiException(res);
+  }
+
+  // Server trả { status, data }. Hàm này lấy phần data để các hàm trên đọc như cũ.
+  // Nếu server cũ (không có data) thì trả nguyên kết quả.
+  static dynamic _data(http.Response res) {
+    final j = jsonDecode(res.body);
+    if (j is Map<String, dynamic> && j.containsKey('data')) return j['data'];
+    return j;
+  }
 
   static ApiException _apiException(http.Response res) {
     try {

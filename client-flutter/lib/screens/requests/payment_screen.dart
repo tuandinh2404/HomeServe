@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 
 class PaymentScreen extends StatefulWidget {
@@ -9,16 +10,25 @@ class PaymentScreen extends StatefulWidget {
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
-  String _method = 'TienMat';
+  String _method = 'TIEN_MAT';
   bool _processing = false;
 
   Future<void> _pay() async {
     setState(() => _processing = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    setState(() => _processing = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanh toán thành công')));
-    Navigator.of(context).pop();
+    try {
+      await ApiService.pay(yeuCauId: widget.requestId, hinhThuc: _method);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanh toán thành công')));
+      Navigator.of(context).pop(true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
+    } finally {
+      if (mounted) setState(() => _processing = false);
+    }
   }
 
   @override
@@ -47,9 +57,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
             const SizedBox(height: 20),
             const Text('Phương thức thanh toán', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.text)),
             const SizedBox(height: 10),
-            _methodTile('TienMat', 'Tiền mặt', Icons.payments_outlined),
-            _methodTile('ChuyenKhoan', 'Chuyển khoản', Icons.account_balance_outlined),
-            _methodTile('ViDienTu', 'Ví điện tử', Icons.wallet_outlined),
+            _methodTile('TIEN_MAT', 'Tiền mặt', Icons.payments_outlined),
+            _methodTile('CHUYEN_KHOAN', 'Chuyển khoản', Icons.account_balance_outlined),
             const Spacer(),
             ElevatedButton.icon(
               onPressed: _processing ? null : _pay,

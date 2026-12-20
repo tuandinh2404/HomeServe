@@ -116,7 +116,12 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             if (r.trangThai == 'DA_NHAN' || r.trangThai == 'DANG_LAM') ...[
               const SizedBox(height: 10),
               ElevatedButton.icon(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PaymentScreen(requestId: r.id))),
+                onPressed: () async {
+                  final ok = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(builder: (_) => PaymentScreen(requestId: r.id)),
+                  );
+                  if (ok == true) await _load();
+                },
                 icon: const Icon(Icons.payments_rounded),
                 label: const Text('Xác nhận hoàn tất & thanh toán'),
               ),
