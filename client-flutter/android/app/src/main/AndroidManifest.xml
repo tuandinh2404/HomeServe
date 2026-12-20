@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Bắt buộc để gọi server Render. Thiếu dòng này thì bản release (APK cài điện thoại) không vào mạng được:
+         "Failed host lookup ... No address associated with hostname". Bản debug có sẵn trong src/debug nên không lộ lỗi. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="HomeServe - CTRL C CTRL V"
         android:name="${applicationName}"
