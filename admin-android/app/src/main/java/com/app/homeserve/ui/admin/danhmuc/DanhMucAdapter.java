@@ -20,6 +20,7 @@ public class DanhMucAdapter extends RecyclerView.Adapter<DanhMucAdapter.DanhMucV
     public interface Listener {
         void onSua(DanhMuc item);
         void onXoa(DanhMuc item);
+        void onMo(DanhMuc item);   // bấm cả thẻ: xem dịch vụ + bảng giá của danh mục
     }
 
     private final Listener listener;
@@ -48,6 +49,7 @@ public class DanhMucAdapter extends RecyclerView.Adapter<DanhMucAdapter.DanhMucV
         holder.tvSoDichVu.setText(item.getSoDichVu() + " dịch vụ");
         holder.btnSua.setOnClickListener(v -> listener.onSua(item));
         holder.btnXoa.setOnClickListener(v -> listener.onXoa(item));
+        holder.itemView.setOnClickListener(v -> listener.onMo(item));
     }
 
     @Override

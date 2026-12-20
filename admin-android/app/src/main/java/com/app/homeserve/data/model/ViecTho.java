@@ -43,6 +43,12 @@ public class ViecTho {
                 && HangSo.TrangThaiYeuCau.DA_NHAN.equals(trangThaiYeuCau);
     }
 
+    // Đang làm: lúc thợ được gửi báo giá (server chỉ nhận báo giá khi đơn DANG_LAM)
+    public boolean dangLam() {
+        return HangSo.TrangThaiPhanCong.DA_NHAN.equals(trangThaiPhanCong)
+                && HangSo.TrangThaiYeuCau.DANG_LAM.equals(trangThaiYeuCau);
+    }
+
     // Chữ hiện trên thẻ. Chưa nhận / đã từ chối → theo lượt giao; đã nhận hoặc khách hủy → theo đơn.
     public String trangThaiHienThi() {
         boolean theoDon = HangSo.TrangThaiPhanCong.DA_NHAN.equals(trangThaiPhanCong)

@@ -1,6 +1,7 @@
 package com.app.homeserve.ui.admin.danhmuc;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -9,6 +10,8 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -180,6 +183,17 @@ public class DanhMucFragment extends Fragment implements DanhMucAdapter.Listener
     @Override
     public void onSua(DanhMuc item) {
         hienDialogNhapTen(item);
+    }
+
+    // Bấm 1 danh mục → dịch vụ + bảng giá của danh mục đó. Quay về thì tải lại (số dịch vụ có thể đã đổi).
+    private final ActivityResultLauncher<Intent> moDichVu = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), kq -> {
+                if (getView() != null) taiDanhSach();
+            });
+
+    @Override
+    public void onMo(DanhMuc item) {
+        moDichVu.launch(DichVuListActivity.taoIntent(requireContext(), item.getId(), item.getTen()));
     }
 
     @Override

@@ -38,4 +38,10 @@ public class DanhMuc {
     public void setSoDichVu(int soDichVu) {
         this.soDichVu = soDichVu;
     }
+
+    // Spinner chọn nghề (form đăng ký thợ, hồ sơ thợ) hiện chữ bằng toString()
+    @Override
+    public String toString() {
+        return ten == null ? "" : ten;
+    }
 }

@@ -120,5 +120,15 @@
                 app:trackThickness="3dp" />
         </FrameLayout>
 
+        <!-- Thợ chưa có tài khoản: tự đăng ký + gửi hồ sơ chờ duyệt -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDangKyTho"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/dk_tieu_de"
+            android:textAllCaps="false" />
+
     </LinearLayout>
 </ScrollView>

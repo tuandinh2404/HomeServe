@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thợ: báo giá -->
+    <string name="bg_da_gui">Các dòng đã gửi</string>
+    <string name="bg_them_dong">Thêm dòng báo giá</string>
+    <string name="bg_hang_muc">Hạng mục (vd: Công sửa, Vật tư)</string>
+    <string name="bg_so_luong">Số lượng</string>
+    <string name="bg_don_gia">Đơn giá (đ)</string>
+    <string name="bg_nut_them">Gửi dòng này</string>
+
+    <!-- Thợ: hồ sơ -->
+    <string name="th_tai_khoan">Tài khoản</string>
+    <string name="th_ho_so_nhan_viec">Hồ sơ nhận việc</string>
+    <string name="th_ghi_chu_gui_lai">Gửi lại hồ sơ khi đổi nghề hoặc khu vực. Hồ sơ sẽ chờ quản trị duyệt lại, trong lúc chờ bạn chưa được giao việc mới.</string>
+    <string name="th_nghe">Nghề</string>
+    <string name="th_khu_vuc">Khu vực nhận việc</string>
+    <string name="th_kinh_nghiem">Số năm kinh nghiệm</string>
+    <string name="th_nut_gui_ho_so">Gửi lại hồ sơ</string>
+
+    <!-- Đăng ký làm thợ (mở từ màn đăng nhập) -->
+    <string name="dk_tieu_de">Đăng ký làm thợ</string>
+    <string name="dk_ho_ten">Họ và tên</string>
+    <string name="dk_sdt">Số điện thoại</string>
+    <string name="dk_nut_gui">Gửi hồ sơ</string>
+</resources>

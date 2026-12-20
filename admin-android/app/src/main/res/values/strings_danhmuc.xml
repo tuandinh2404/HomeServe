@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dịch vụ + bảng giá tham chiếu (mở từ tab Danh mục) -->
+    <string name="dv_them">Thêm dịch vụ</string>
+    <string name="dv_ten">Tên dịch vụ</string>
+    <string name="dv_don_vi">Đơn vị (vd: lần, cái, mét)</string>
+    <string name="dv_gia_san">Giá sàn (đ)</string>
+    <string name="dv_gia_tran">Giá trần (đ)</string>
+    <string name="dv_mo_ta">Mô tả (không bắt buộc)</string>
+    <string name="dv_luu">Lưu</string>
+</resources>

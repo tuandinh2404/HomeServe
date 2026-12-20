@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Duyệt → Khiếu nại (bộ lọc) -->
+    <string name="kn_moi">Mới</string>
+    <string name="kn_dang_xu_ly">Đang xử lý</string>
+    <string name="kn_da_xu_ly">Đã xử lý</string>
+</resources>
