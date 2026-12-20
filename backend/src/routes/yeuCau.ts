@@ -179,7 +179,7 @@ yeuCauRouter.get(
       giaTri: unknown,
       macDinh: number,
       toiDa: number,
-      cot: string,                                                                    
+      cot: string,
     ): number {
       if (giaTri === undefined) return macDinh;
 
