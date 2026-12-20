@@ -11,7 +11,8 @@ public class ThoPhuHop {
     @SerializedName(value = "ho_ten", alternate = {"ten", "hoTen", "ten_tho"})
     public String hoTen;
 
-    @SerializedName(value = "danh_gia", alternate = {"diem_danh_gia", "so_sao", "diem_trung_binh"})
+    // Server trả "diem_tb" (cột NUMERIC nên là chuỗi, vd "4.0"); Gson tự đọc chuỗi số thành Double.
+    @SerializedName(value = "diem_tb", alternate = {"danh_gia", "diem_danh_gia", "so_sao", "diem_trung_binh"})
     public Double danhGia;
 
     public ThoPhuHop() {

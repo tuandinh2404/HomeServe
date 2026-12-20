@@ -7,6 +7,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.app.homeserve.R;
+import com.app.homeserve.common.HangSo;
+import com.app.homeserve.common.NgayVN;
 import com.app.homeserve.data.model.YeuCau;
 import java.util.List;
 
@@ -42,8 +44,10 @@ public class YeuCauAdapter extends RecyclerView.Adapter<YeuCauAdapter.YeuCauView
         YeuCau yeuCau = danhSachYeuCau.get(position);
         holder.tvTenDichVu.setText(yeuCau.tenDichVu);
         holder.tvDiaChi.setText(yeuCau.diaChi);
-        holder.tvThoiGian.setText(yeuCau.thoiGianMongMuon);
-        holder.tvTrangThai.setText(yeuCau.trangThai);
+        // Server gửi giờ UTC dạng ISO → đổi sang "dd/MM/yyyy HH:mm" giờ Việt Nam
+        holder.tvThoiGian.setText(NgayVN.hien(yeuCau.thoiGianMongMuon));
+        // "CHO_NHAN" → "Chờ nhận"
+        holder.tvTrangThai.setText(HangSo.tenHienThi(yeuCau.trangThai));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onItemClick(yeuCau);
