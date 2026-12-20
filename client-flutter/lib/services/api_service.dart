@@ -263,6 +263,27 @@ class ApiService {
     if (res.statusCode != 201 && res.statusCode != 200) throw _apiException(res);
   }
 
+  // Đánh giá thợ sau khi đơn HOAN_TAT. Server tự biết thợ nào, không cần gửi id thợ.
+  // Lỗi hay gặp: 409 "Bạn đã đánh giá yêu cầu này rồi".
+  static Future<void> rate({required int yeuCauId, required int soSao, String? noiDung}) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/danh-gia'),
+      headers: _headers(),
+      body: jsonEncode({'yeu_cau_id': yeuCauId, 'so_sao': soSao, 'noi_dung': noiDung}),
+    );
+    if (res.statusCode != 201) throw _apiException(res);
+  }
+
+  // Gửi khiếu nại. loai: GIA_VUOT_TRAN | CHAT_LUONG | THAI_DO | KHAC. Đơn phải đã có thợ nhận.
+  static Future<void> complain({required int yeuCauId, required String loai, required String noiDung}) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/khieu-nai'),
+      headers: _headers(),
+      body: jsonEncode({'yeu_cau_id': yeuCauId, 'loai': loai, 'noi_dung': noiDung}),
+    );
+    if (res.statusCode != 201) throw _apiException(res);
+  }
+
   // Server trả { status, data }. Hàm này lấy phần data để các hàm trên đọc như cũ.
   // Nếu server cũ (không có data) thì trả nguyên kết quả.
   static dynamic _data(http.Response res) {

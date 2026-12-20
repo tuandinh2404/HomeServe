@@ -31,5 +31,22 @@ void main() {
     final r = ServiceRequest.fromJson({'id': 1, 'vi_do': 10.5, 'trang_thai': 'CHO_NHAN'});
     expect(r.lat, 10.5);
     expect(r.lng, isNull);
+    expect(r.baoGia, isEmpty);
+    expect(r.tongBaoGia, 0);
+  });
+
+  // Chép từ server demo 20/12 (đơn DANG_LAM của khach@): 2 dòng, 1 dòng vượt trần.
+  test('đọc báo giá và cộng tổng', () {
+    final r = ServiceRequest.fromJson({
+      'id': 124,
+      'trang_thai': 'DANG_LAM',
+      'bao_gia': [
+        {'id': 81, 'tho_id': 37, 'dich_vu_id': 5, 'hang_muc': 'Công sửa chập điện', 'so_luong': 1, 'don_gia': 200000, 'thanh_tien': 200000, 'vuot_tran': false, 'da_xem_xet': false},
+        {'id': 82, 'tho_id': 37, 'dich_vu_id': 5, 'hang_muc': 'Vật tư thay thế', 'so_luong': 1, 'don_gia': 600000, 'thanh_tien': 600000, 'vuot_tran': true, 'da_xem_xet': false},
+      ],
+    });
+    expect(r.baoGia.length, 2);
+    expect(r.baoGia[1].vuotTran, isTrue);
+    expect(r.tongBaoGia, 800000);
   });
 }

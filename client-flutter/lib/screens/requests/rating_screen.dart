@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 
 class RatingScreen extends StatefulWidget {
@@ -14,13 +15,22 @@ class _RatingScreenState extends State<RatingScreen> {
   final _comment = TextEditingController();
   bool _submitting = false;
 
+  // Gửi POST /danh-gia thật (trước đây chỉ chờ 1 giây rồi báo thành công, không lưu gì).
   Future<void> _submit() async {
     setState(() => _submitting = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    setState(() => _submitting = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cảm ơn bạn đã đánh giá')));
-    Navigator.of(context).pop();
+    try {
+      final nhanXet = _comment.text.trim();
+      await ApiService.rate(yeuCauId: widget.requestId, soSao: _stars, noiDung: nhanXet.isEmpty ? null : nhanXet);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cảm ơn bạn đã đánh giá')));
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      // Hiện đúng câu server trả, vd "Bạn đã đánh giá yêu cầu này rồi"
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -59,6 +69,7 @@ class _RatingScreenState extends State<RatingScreen> {
             TextField(
               controller: _comment,
               maxLines: 4,
+              maxLength: 1000,
               decoration: const InputDecoration(labelText: 'Nhận xét (tuỳ chọn)', alignLabelWithHint: true),
             ),
             const Spacer(),
