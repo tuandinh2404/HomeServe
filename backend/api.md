@@ -215,6 +215,51 @@ Lỗi: 400 `id` không phải số · 404 không có thợ này (kể cả id c�
 - **Không cho nộp quá số còn nợ** → 409 `so_tien` "Số tiền lớn hơn công nợ còn lại (70.000 đ)". Chạy trong transaction và khóa dòng của thợ, nên 2 quản trị bấm cùng lúc cũng không nộp vượt.
 - `ghi_boi` lấy từ token của quản trị, không lấy từ app.
 
+### Đánh giá — Phụ trách: Tâm
+
+**POST /danh-gia** (`KHACH` hoặc `THO`) — đánh giá hai chiều sau khi yêu cầu `HOAN_TAT`:
+```json
+// Gửi lên
+{ "yeu_cau_id": 61, "so_sao": 5, "noi_dung": "Thợ làm nhanh" }
+// 201
+{ "id": 81, "yeu_cau_id": 61, "nguoi_danh_gia_id": 4, "nguoi_duoc_danh_gia_id": 2,
+  "so_sao": 5, "noi_dung": "Thợ làm nhanh", "tao_luc": "2026-12-20T05:00:00.000Z" }
+```
+- **Người được đánh giá do server tự tìm**, app không gửi: khách → thợ đã nhận đơn; thợ → khách chủ đơn.
+- `so_sao`: số nguyên 1–5. `noi_dung`: không bắt buộc, tối đa 1000 ký tự (cắt khoảng trắng 2 đầu).
+- Khách chấm thợ → tính lại `ho_so_tho.diem_tb` = trung bình số sao thợ nhận được, **cùng transaction** với lệnh thêm đánh giá.
+- Lỗi: 400 sai `yeu_cau_id` / `so_sao` / `noi_dung` (kèm `truong`) · 401 chưa đăng nhập · 403 quản trị, hoặc không phải chủ đơn / thợ của đơn · 404 không có yêu cầu · 409 yêu cầu chưa `HOAN_TAT` · 409 đã đánh giá yêu cầu này rồi (mỗi người 1 lần / yêu cầu).
+
+### Khiếu nại — Phụ trách: Tâm
+
+**POST /khieu-nai** (`KHACH`, chủ đơn) — đơn phải **đã có thợ nhận** (khiếu nại là về thợ):
+```json
+// Gửi lên
+{ "yeu_cau_id": 61, "loai": "GIA_VUOT_TRAN", "noi_dung": "Thợ tính cao hơn giá niêm yết" }
+// 201
+{ "id": 15, "yeu_cau_id": 61, "khach_id": 4, "loai": "GIA_VUOT_TRAN", "noi_dung": "...",
+  "trang_thai": "MOI", "quyet_dinh": null, "xu_ly_boi": null, "tao_luc": "...", "xu_ly_luc": null }
+```
+- `loai` ∈ `GIA_VUOT_TRAN`, `CHAT_LUONG`, `THAI_DO`, `KHAC`. `noi_dung` bắt buộc, tối đa 2000 ký tự.
+- Lỗi: 400 sai dữ liệu (kèm `truong`) · 403 không phải chủ đơn / không phải khách · 404 không có yêu cầu · 409 đơn chưa có thợ nhận.
+
+**GET /khieu-nai?trangThai=** (`QUAN_TRI`) — mới nhất lên đầu; không gửi `trangThai` = tất cả:
+```json
+[ { "id": 15, "yeu_cau_id": 61, "khach_id": 4, "loai": "CHAT_LUONG", "noi_dung": "...", "trang_thai": "MOI",
+    "quyet_dinh": null, "xu_ly_boi": null, "tao_luc": "...", "xu_ly_luc": null,
+    "ten_khach": "Nguyễn Thị Khách", "ten_dich_vu": "Lắp đèn trần", "tho_id": 2, "ten_tho": "Trần Văn Điện" } ]
+```
+Lỗi: 400 `trangThai` không thuộc `MOI`, `DANG_XU_LY`, `DA_XU_LY`.
+
+**PATCH /khieu-nai/:id/quyet-dinh** (`QUAN_TRI`) — nhận xử lý hoặc chốt kết quả, trả về dòng khiếu nại đã sửa:
+```json
+{ "trang_thai": "DANG_XU_LY" }
+{ "trang_thai": "DA_XU_LY", "quyet_dinh": "Hoàn lại phần vượt trần cho khách" }
+```
+- `trang_thai` ∈ `DANG_XU_LY`, `DA_XU_LY`. Chốt `DA_XU_LY` thì **bắt buộc** có `quyet_dinh`.
+- `xu_ly_boi` (lấy từ token) và `xu_ly_luc = now()` do server tự ghi.
+- Lỗi: 400 sai dữ liệu (kèm `truong`) · 404 không có khiếu nại · 409 khiếu nại đã `DA_XU_LY` (không sửa nữa). Có khóa dòng trong transaction, 2 quản trị bấm cùng lúc thì người sau nhận 409.
+
 ## 3. Các API còn lại — chỉ liệt kê, viết chi tiết khi tới lượt làm
 
 | Phương thức + đường dẫn | Quyền | Việc | Phụ trách |
@@ -237,10 +282,10 @@ Lỗi: 400 `id` không phải số · 404 không có thợ này (kể cả id c�
 | GET /bao-gia-chi-tiet?vuotTran=true&daXemXet=false | QUAN_TRI | Danh sách báo giá vượt trần cần xem lại | B |
 | PATCH /bao-gia-chi-tiet/:id/xem-xet | QUAN_TRI | Quản trị đánh dấu đã xem xét | B |
 | POST /thanh-toan | KHACH | Xác nhận hoàn tất và thanh toán; tính hoa hồng; chuyển đơn sang `HOAN_TAT` (dùng transaction) | D |
-| POST /danh-gia | KHACH, THO | Đánh giá hai chiều; cập nhật `diem_tb` của thợ | D |
-| POST /khieu-nai | KHACH | Gửi khiếu nại, ví dụ giá vượt bảng giá | D |
-| GET /khieu-nai?trangThai= | QUAN_TRI | Danh sách khiếu nại | B |
-| PATCH /khieu-nai/:id/quyet-dinh | QUAN_TRI | Ghi quyết định xử lý | B |
+| POST /danh-gia | KHACH, THO | ✅ Đã làm, xem mục "Đánh giá" ở trên | Tâm |
+| POST /khieu-nai | KHACH | ✅ Đã làm, xem mục "Khiếu nại" ở trên | Tâm |
+| GET /khieu-nai?trangThai= | QUAN_TRI | ✅ Đã làm, xem mục "Khiếu nại" ở trên | Tâm |
+| PATCH /khieu-nai/:id/quyet-dinh | QUAN_TRI | ✅ Đã làm, xem mục "Khiếu nại" ở trên | Tâm |
 | GET /tho/:id/cong-no | QUAN_TRI | ✅ Đã làm, kèm `GET /cong-no` và `POST /tho/:id/nop-hoa-hong`: xem mục "Công nợ hoa hồng" ở trên | Tuấn |
 | GET /bao-cao/dich-vu-pho-bien?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |
 | GET /bao-cao/thoi-gian-phan-hoi?tu=&den= | QUAN_TRI | ✅ Đã làm, xem mục "Báo cáo" ở trên | Tuấn |

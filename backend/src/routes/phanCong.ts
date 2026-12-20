@@ -25,7 +25,7 @@ phanCongRouter.get(
     );
 
     if (yeuCau.rows.length === 0) {
-      return res.status(404).json({ message: "Không tìm thấy yêu cầu" });
+      throw loi.khongTimThay("Không tìm thấy yêu cầu");
     }
 
     const { khu_vuc_id, danh_muc_id } = yeuCau.rows[0];

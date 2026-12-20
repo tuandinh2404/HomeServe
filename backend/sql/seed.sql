@@ -89,6 +89,10 @@ DO $$
 DECLARE
   khu_vuc_mau_id integer;
   khach_mau_id integer;
+  khach_mau_ids integer[];            -- 10 khách, chia đều 120 đơn
+  khach_cua_don integer;
+  don_ids integer[] := ARRAY[]::integer[];  -- don_ids[i] = id yêu cầu thứ i, dùng để gắn khiếu nại mẫu
+  phan_cong_luc_mau timestamptz;
   tho_mau_ids integer[] := ARRAY[]::integer[];
   dich_vu_mau_ids integer[] := ARRAY[]::integer[];
   tho_mau_id integer;
@@ -116,10 +120,14 @@ BEGIN
   RETURNING id INTO khach_mau_id;
 
   -- Tạo thêm khách mẫu để có tối thiểu 10 khách trong dữ liệu demo.
-  INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro)
-  SELECT format('seed8-khach-%s@example.invalid', i), 'SEED_NO_LOGIN',
-         format('Khách mẫu %s', i), 'KHACH'
-  FROM generate_series(1, 9) AS i;
+  WITH moi AS (
+    INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro)
+    SELECT format('seed8-khach-%s@example.invalid', i), 'SEED_NO_LOGIN',
+           format('Khách mẫu %s', i), 'KHACH'
+    FROM generate_series(1, 9) AS i
+    RETURNING id
+  )
+  SELECT array_prepend(khach_mau_id, array_agg(id ORDER BY id)) INTO khach_mau_ids FROM moi;
 
   -- Mỗi thợ được gắn với một dịch vụ thuộc đúng nghề của mình.
   FOR i IN 1..25 LOOP
@@ -159,6 +167,10 @@ BEGIN
     tho_mau_id := tho_mau_ids[vi_tri_tho];
     tao_luc_mau := now() - (121 - i) * interval '1 day';
     lich_hen_mau := tao_luc_mau + interval '1 day';
+    -- Đơn thứ i thuộc khách thứ (i mod 10): mỗi khách 12 đơn, thay vì cả 120 đơn của 1 khách.
+    khach_cua_don := khach_mau_ids[1 + (i - 1) % 10];
+    -- Quản trị giao việc sau 10–189 phút, tùy đơn (trước đây đúng 1 giờ nên biểu đồ là đường thẳng).
+    phan_cong_luc_mau := tao_luc_mau + interval '1 minute' * (10 + (i * 37) % 180);
 
     trang_thai_don := CASE
       WHEN i <= 20 THEN 'CHO_NHAN'
@@ -173,12 +185,13 @@ BEGIN
       thoi_gian_mong_muon, trang_thai, tao_luc
     )
     VALUES (
-      khach_mau_id, dich_vu_mau_ids[vi_tri_tho], khu_vuc_mau_id,
+      khach_cua_don, dich_vu_mau_ids[vi_tri_tho], khu_vuc_mau_id,
       format('Yêu cầu sửa chữa mẫu %s', i),
       format('Địa chỉ minh họa %s', i),
       lich_hen_mau, trang_thai_don, tao_luc_mau
     )
     RETURNING id INTO yeu_cau_mau_id;
+    don_ids := array_append(don_ids, yeu_cau_mau_id);
 
     IF trang_thai_don IN ('DA_NHAN', 'DANG_LAM', 'HOAN_TAT') THEN
       INSERT INTO phan_cong (
@@ -187,8 +200,9 @@ BEGIN
       )
       VALUES (
         yeu_cau_mau_id, tho_mau_id, 'DA_NHAN',
-        lich_hen_mau, tao_luc_mau + interval '1 hour',
-        tao_luc_mau + interval '2 hours'
+        lich_hen_mau, phan_cong_luc_mau,
+        -- Thợ trả lời sau 5–124 phút, tùy đơn
+        phan_cong_luc_mau + interval '1 minute' * (5 + (i * 53) % 120)
       );
 
       -- Mỗi việc đã giao có báo giá; một số báo giá vượt trần để demo quản trị xem xét.
@@ -204,7 +218,7 @@ BEGIN
         CASE WHEN i % 7 = 0 THEN dv.gia_tran + 50000
              ELSE GREATEST(dv.gia_san, dv.gia_tran / 2) END,
         i % 7 = 0,
-        tao_luc_mau + interval '3 hours'
+        tao_luc_mau + interval '6 hours'   -- sau lúc thợ nhận việc (chậm nhất ~5 giờ)
       FROM dich_vu dv
       WHERE dv.id = dich_vu_mau_ids[vi_tri_tho];
     END IF;
@@ -239,9 +253,9 @@ BEGIN
         so_sao, noi_dung, tao_luc
       )
       VALUES
-        (yeu_cau_mau_id, khach_mau_id, tho_mau_id,
+        (yeu_cau_mau_id, khach_cua_don, tho_mau_id,
          diem_khach, 'Khách đánh giá công việc của thợ', lich_hen_mau),
-        (yeu_cau_mau_id, tho_mau_id, khach_mau_id,
+        (yeu_cau_mau_id, tho_mau_id, khach_cua_don,
          4 + i % 2, 'Thợ đánh giá khách hàng', lich_hen_mau);
     END IF;
   END LOOP;
@@ -254,11 +268,39 @@ BEGIN
            count(*)::integer AS so_viec,
            round(avg(so_sao), 1) AS diem_tb
     FROM danh_gia
-    WHERE nguoi_danh_gia_id = khach_mau_id
+    WHERE nguoi_danh_gia_id = ANY(khach_mau_ids)
       AND nguoi_duoc_danh_gia_id = ANY(tho_mau_ids)
     GROUP BY nguoi_duoc_danh_gia_id
   ) AS thong_ke
   WHERE hs.nguoi_dung_id = thong_ke.nguoi_duoc_danh_gia_id;
+
+  -- 14 khiếu nại mẫu trên đơn HOAN_TAT (đơn 61–100), đủ 4 loại, đủ 3 trạng thái.
+  -- Dồn vào 3 thợ để báo cáo "thợ bị khiếu nại" có cao thấp:
+  --   đơn 61, 86 → Thợ mẫu 11 (5 khiếu nại) · đơn 62, 87 → Thợ mẫu 12 (3) · đơn 63 → Thợ mẫu 13 (2)
+  --   đơn 70, 75, 80, 96 → 4 thợ khác, mỗi người 1.
+  -- tao_luc rải trong 25 ngày gần đây để nằm trong khoảng 30 ngày mặc định của màn báo cáo.
+  INSERT INTO khieu_nai (yeu_cau_id, khach_id, loai, noi_dung, trang_thai, quyet_dinh, tao_luc, xu_ly_luc)
+  SELECT yc.id, yc.khach_id, v.loai, v.noi_dung, v.trang_thai, v.quyet_dinh,
+         now() - v.so_ngay * interval '1 day',
+         CASE WHEN v.trang_thai = 'MOI' THEN NULL
+              ELSE now() - v.so_ngay * interval '1 day' + interval '1 day' END
+  FROM (VALUES
+    (61, 'GIA_VUOT_TRAN', 'Thợ tính tiền cao hơn giá niêm yết', 'DA_XU_LY', 'Hoàn lại phần vượt trần cho khách', 24),
+    (61, 'THAI_DO',       'Thợ nói chuyện thiếu lịch sự',       'DA_XU_LY', 'Đã nhắc nhở thợ', 23),
+    (61, 'CHAT_LUONG',    'Sửa xong 2 ngày lại hỏng',           'DANG_XU_LY', NULL, 20),
+    (86, 'GIA_VUOT_TRAN', 'Báo giá thêm hạng mục không cần',    'MOI', NULL, 6),
+    (86, 'CHAT_LUONG',    'Làm ẩu, không dọn dẹp',              'MOI', NULL, 5),
+    (62, 'CHAT_LUONG',    'Vẫn còn rò nước sau khi sửa',        'DA_XU_LY', 'Thợ quay lại sửa miễn phí', 22),
+    (62, 'KHAC',          'Thợ đến trễ 2 tiếng',                'DANG_XU_LY', NULL, 15),
+    (87, 'THAI_DO',       'Thợ hút thuốc trong nhà',            'MOI', NULL, 4),
+    (63, 'GIA_VUOT_TRAN', 'Tính công gấp đôi',                  'DA_XU_LY', 'Kiểm tra báo giá, giữ nguyên vì đúng khối lượng', 21),
+    (63, 'KHAC',          'Không xuất hóa đơn',                 'MOI', NULL, 3),
+    (70, 'CHAT_LUONG',    'Thiết bị thay không đúng loại',      'DA_XU_LY', 'Đổi lại thiết bị đúng loại', 18),
+    (75, 'THAI_DO',       'Thợ không nghe máy',                 'DANG_XU_LY', NULL, 12),
+    (80, 'KHAC',          'Thợ để lại rác',                     'MOI', NULL, 8),
+    (96, 'GIA_VUOT_TRAN', 'Giá cao hơn lúc hẹn',                'MOI', NULL, 2)
+  ) AS v (don_thu, loai, noi_dung, trang_thai, quyet_dinh, so_ngay)
+  JOIN yeu_cau yc ON yc.id = don_ids[v.don_thu];
 END $$;
 
 COMMIT;
