@@ -19,7 +19,7 @@ class WorkerSummary {
         id: (j['id'] as num).toInt(),
         hoTen: j['ho_ten'] ?? j['hoTen'] ?? '',
         anhDaiDien: j['anh_dai_dien'] ?? j['anhDaiDien'],
-        diemTb: (j['diem_tb'] ?? j['diemTb'] ?? 0).toDouble(),
+        diemTb: _so(j['diem_tb'] ?? j['diemTb']) ?? 0,
         soViecDaLam: (j['so_viec_da_lam'] ?? j['soViecDaLam'] ?? 0) as int,
         khuVuc: j['khu_vuc'] ?? j['khuVuc'],
       );
@@ -86,7 +86,7 @@ class ServiceRequest {
         id: thoId,
         hoTen: (j['ten_tho'] ?? j['tenTho'] ?? '') as String,
         anhDaiDien: (j['anh_tho'] ?? j['anhTho']) as String?,
-        diemTb: (j['diem_tb_tho'] ?? j['diemTbTho'] ?? 0).toDouble(),
+        diemTb: _so(j['diem_tb_tho'] ?? j['diemTbTho']) ?? 0,
         soViecDaLam: (j['so_viec_tho'] ?? j['soViecTho'] ?? 0) as int,
       );
     }
@@ -103,8 +103,8 @@ class ServiceRequest {
       diaChi: j['dia_chi'] ?? j['diaChi'] ?? '',
       khuVucId: (j['khu_vuc_id'] ?? j['khuVucId']) as int?,
       khuVuc: (j['ten_khu_vuc'] ?? j['khu_vuc'] ?? j['khuVuc'] ?? '') as String,
-      lat: (j['vi_do'] ?? j['lat']) != null ? ((j['vi_do'] ?? j['lat']) as num).toDouble() : null,
-      lng: (j['kinh_do'] ?? j['lng']) != null ? ((j['kinh_do'] ?? j['lng']) as num).toDouble() : null,
+      lat: _so(j['vi_do'] ?? j['lat']),
+      lng: _so(j['kinh_do'] ?? j['lng']),
       thoiGianMongMuon: j['thoi_gian_mong_muon'] ?? j['thoiGianMongMuon'],
       trangThai: j['trang_thai'] ?? j['trangThai'] ?? AppConstants.stChoNhan,
       thoId: thoId,
@@ -116,3 +116,7 @@ class ServiceRequest {
 
   String get statusLabel => AppConstants.statusLabel(trangThai);
 }
+
+// Cột NUMERIC của Postgres (diem_tb, vi_do, kinh_do) được server trả về dạng CHUỖI, vd "4.0".
+// Gọi .toDouble() trên chuỗi sẽ văng NoSuchMethodError → đọc được cả số lẫn chuỗi; không đọc được thì null.
+double? _so(dynamic v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}');
