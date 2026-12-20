@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 
 class ComplaintScreen extends StatefulWidget {
@@ -9,20 +10,35 @@ class ComplaintScreen extends StatefulWidget {
 }
 
 class _ComplaintScreenState extends State<ComplaintScreen> {
+  // Đúng 4 giá trị server chấp nhận ở cột khieu_nai.loai
+  static const _loai = {
+    'GIA_VUOT_TRAN': 'Giá vượt trần',
+    'CHAT_LUONG': 'Chất lượng',
+    'THAI_DO': 'Thái độ',
+    'KHAC': 'Khác',
+  };
+  String _chon = 'CHAT_LUONG';
   final _content = TextEditingController();
   bool _submitting = false;
 
+  // Gửi POST /khieu-nai thật (trước đây chỉ chờ 1 giây, không lưu gì).
   Future<void> _submit() async {
     if (_content.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nhập nội dung khiếu nại')));
       return;
     }
     setState(() => _submitting = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    setState(() => _submitting = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gửi khiếu nại')));
-    Navigator.of(context).pop();
+    try {
+      await ApiService.complain(yeuCauId: widget.requestId, loai: _chon, noiDung: _content.text.trim());
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gửi khiếu nại')));
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -47,10 +63,23 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
               ),
             ),
             const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _loai.entries
+                  .map((e) => ChoiceChip(
+                        label: Text(e.value),
+                        selected: _chon == e.key,
+                        onSelected: (_) => setState(() => _chon = e.key),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: _content,
               maxLines: 6,
-              decoration: const InputDecoration(labelText: 'Nội dung khiếu nại', hintText: 'Ví dụ: giá vượt bảng giá, thái độ thợ...', alignLabelWithHint: true),
+              maxLength: 2000,
+              decoration: const InputDecoration(labelText: 'Nội dung khiếu nại', alignLabelWithHint: true),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(

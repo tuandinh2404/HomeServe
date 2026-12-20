@@ -1,3 +1,4 @@
+import 'package:homeserve_flutter/models/quote.dart';
 import 'package:homeserve_flutter/utils/constants.dart';
 
 class WorkerSummary {
@@ -43,6 +44,11 @@ class ServiceRequest {
   final WorkerSummary? tho;
   final String? thoiGianDuKienToi;
   final DateTime? createdAt;
+  // Báo giá từng hạng mục của thợ (chỉ có trong GET /yeu-cau/:id; danh sách đơn thì rỗng)
+  final List<QuoteLine> baoGia;
+
+  // Tổng tiền khách phải trả = tổng thành tiền các dòng báo giá
+  int get tongBaoGia => baoGia.fold(0, (s, b) => s + b.thanhTien);
 
   ServiceRequest({
     required this.id,
@@ -62,6 +68,7 @@ class ServiceRequest {
     this.tho,
     this.thoiGianDuKienToi,
     this.createdAt,
+    this.baoGia = const [],
   });
 
   factory ServiceRequest.fromJson(Map<String, dynamic> j) {
@@ -111,6 +118,9 @@ class ServiceRequest {
       tho: tho,
       thoiGianDuKienToi: j['thoi_gian_du_kien_toi'] ?? j['thoiGianDuKienToi'],
       createdAt: createdRaw != null ? DateTime.tryParse(createdRaw.toString()) : null,
+      baoGia: (j['bao_gia'] as List? ?? const [])
+          .map((b) => QuoteLine.fromJson(b as Map<String, dynamic>))
+          .toList(),
     );
   }
 
