@@ -113,7 +113,8 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                 child: const Text('Hủy yêu cầu'),
               ),
             ],
-            if (r.trangThai == 'DA_NHAN' || r.trangThai == 'DANG_LAM') ...[
+            // Server chỉ cho thanh toán khi thợ đã bắt đầu làm (DANG_LAM); DA_NHAN sẽ bị 409.
+            if (r.trangThai == 'DANG_LAM') ...[
               const SizedBox(height: 10),
               ElevatedButton.icon(
                 onPressed: () async {
