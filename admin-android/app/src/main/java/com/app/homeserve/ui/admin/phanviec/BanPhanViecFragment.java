@@ -160,13 +160,15 @@ public class BanPhanViecFragment extends Fragment {
                 Toast.makeText(requireContext(), "Vui lòng chọn thợ", Toast.LENGTH_SHORT).show();
                 return;
             }
-            guiPhanCongTho(yeuCau.id, thoDuocChon.id, dialog);
+            // Khóa nút trong lúc gửi: bấm 2 lần sẽ gửi 2 lượt giao và lượt sau bị server báo 409
+            btnGiaoViec.setEnabled(false);
+            guiPhanCongTho(yeuCau.id, thoDuocChon.id, dialog, btnGiaoViec);
         });
 
         dialog.show();
     }
 
-    private void guiPhanCongTho(int yeuCauId, int thoId, AlertDialog dialog) {
+    private void guiPhanCongTho(int yeuCauId, int thoId, AlertDialog dialog, Button btnGiaoViec) {
         Map<String, Object> body = new HashMap<>();
         body.put("tho_id", thoId);
 
@@ -179,6 +181,7 @@ public class BanPhanViecFragment extends Fragment {
                     dialog.dismiss();
                     taiDanhSachYeuCau();
                 } else {
+                    btnGiaoViec.setEnabled(true);
                     Toast.makeText(requireContext(), LoiApiHelper.thongBao(response), Toast.LENGTH_SHORT).show();
                 }
             }
@@ -186,6 +189,7 @@ public class BanPhanViecFragment extends Fragment {
             @Override
             public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
                 if (!isAdded()) return;
+                btnGiaoViec.setEnabled(true);
                 Toast.makeText(requireContext(), LoiApiHelper.LOI_MANG, Toast.LENGTH_SHORT).show();
             }
         });

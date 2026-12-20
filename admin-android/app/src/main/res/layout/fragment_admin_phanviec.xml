@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bàn phân việc: danh sách yêu cầu. Lấy từ activity_main.xml cũ, bỏ dòng tiêu đề vì đã có thanh tab. -->
-<androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/recyclerViewYeuCau"
+<!-- Bàn phân việc: danh sách yêu cầu chờ nhận.
+     StateView bọc danh sách để có đủ 3 trạng thái: đang tải / trống / lỗi + Thử lại. -->
+<com.app.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/state_view"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#F5F5F5"
-    android:clipToPadding="false"
-    android:padding="8dp" />
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewYeuCau"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F5F5F5"
+        android:clipToPadding="false"
+        android:padding="8dp" />
+
+</com.app.homeserve.common.StateView>
