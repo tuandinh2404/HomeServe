@@ -1,11 +1,14 @@
 package com.app.homeserve.ui.tho;
 
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.DieuHuong;
+import com.app.homeserve.data.TokenStore;
 import com.app.homeserve.ui.tho.hoso.HoSoFragment;
 import com.app.homeserve.ui.tho.viec.ViecCuaToiFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -17,6 +20,10 @@ public class ThoMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tho_main);
+
+        // Dải trên cùng: tên người đăng nhập + nút Đăng xuất
+        ((TextView) findViewById(R.id.ten_dang_nhap)).setText(TokenStore.get(this).layHoTen());
+        findViewById(R.id.nut_dang_xuat).setOnClickListener(v -> DieuHuong.dangXuat(this));
 
         BottomNavigationView thanhTab = findViewById(R.id.thanh_tab);
         thanhTab.setOnItemSelectedListener(item -> {
