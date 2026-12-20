@@ -1,10 +1,13 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 
 class PaymentScreen extends StatefulWidget {
   final int requestId;
-  const PaymentScreen({super.key, required this.requestId});
+  // Tổng báo giá của thợ (màn chi tiết truyền sang). Server tự tính lại khi thanh toán.
+  final int tongTien;
+  const PaymentScreen({super.key, required this.requestId, required this.tongTien});
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
 }
@@ -44,15 +47,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(AppTheme.radius), boxShadow: [AppTheme.cardShadow]),
-              child: Column(
-                children: [
-                  _row('Tổng tiền dịch vụ', '350.000 đ', bold: false),
-                  const SizedBox(height: 8),
-                  _row('Hoa hồng (10%)', '35.000 đ'),
-                  const Divider(height: 20),
-                  _row('Thợ nhận', '315.000 đ', bold: true, color: AppTheme.primary),
-                ],
-              ),
+              // Khách chỉ cần biết số phải trả; hoa hồng là chuyện giữa thợ và sàn.
+              child: _row('Tổng tiền', '${NumberFormat('#,##0', 'vi_VN').format(widget.tongTien)} đ', bold: true, color: AppTheme.primary),
             ),
             const SizedBox(height: 20),
             const Text('Phương thức thanh toán', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.text)),

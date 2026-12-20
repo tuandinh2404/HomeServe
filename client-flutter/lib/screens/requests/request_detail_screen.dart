@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/service_request.dart';
 import '../../providers/data_providers.dart';
@@ -40,27 +41,44 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
   }
 
 
-  Future<void> _cancel() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Hủy yêu cầu?'),
-        content: const Text('Bạn có chắc muốn hủy yêu cầu này? Thao tác không thể hoàn tác.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hủy đơn'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    await context.read<RequestProvider>().cancel(widget.requestId);
-    if (!mounted) return;
-    await _load();
+  // true trong 5 giây chờ "Hoàn tác": ẩn nút hủy để không bấm 2 lần.
+  bool _choHuy = false;
+
+  // Hủy kiểu "làm trước, cho hoàn tác": chưa gọi server ngay, chờ SnackBar đóng.
+  // Bấm "Hoàn tác" → không gửi gì. Hết 5 giây (hoặc SnackBar bị thay) → mới gọi PATCH /huy.
+  void _cancel() {
+    final messenger = ScaffoldMessenger.of(context);
+    final provider = context.read<RequestProvider>();
+    setState(() => _choHuy = true);
+    messenger
+        .showSnackBar(SnackBar(
+          content: const Text('Đã hủy yêu cầu'),
+          duration: const Duration(seconds: 5),
+          // Flutter 3.47: SnackBar có nút thì mặc định không tự đóng → phải tắt, nếu không đơn không bao giờ bị hủy.
+          persist: false,
+          action: SnackBarAction(label: 'Hoàn tác', onPressed: () {}),
+        ))
+        .closed
+        .then((reason) async {
+      if (reason == SnackBarClosedReason.action) {
+        if (mounted) setState(() => _choHuy = false);
+        return;
+      }
+      try {
+        await provider.cancel(widget.requestId);
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text('$e')));
+      }
+      if (!mounted) return;
+      setState(() => _choHuy = false);
+      await _load();
+    });
+  }
+
+  // "2026-12-21T06:22:57Z" → "21/12/2026 13:22" (giờ máy). Chuỗi lạ thì để nguyên.
+  String _gio(String iso) {
+    final t = DateTime.tryParse(iso);
+    return t == null ? iso : DateFormat('dd/MM/yyyy HH:mm').format(t.toLocal());
   }
 
   @override
@@ -94,19 +112,23 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                   _infoRow(Icons.description_outlined, 'Mô tả', r.moTa),
                   _infoRow(Icons.location_on_outlined, 'Địa chỉ', r.diaChi),
                   _infoRow(Icons.map_outlined, 'Khu vực', r.khuVuc),
-                  if (r.thoiGianMongMuon != null) _infoRow(Icons.schedule_rounded, 'Thời gian mong muốn', r.thoiGianMongMuon!),
-                  if (r.thoiGianDuKienToi != null) _infoRow(Icons.access_time_rounded, 'Thợ dự kiến tới', r.thoiGianDuKienToi!),
+                  if (r.thoiGianMongMuon != null) _infoRow(Icons.schedule_rounded, 'Thời gian mong muốn', _gio(r.thoiGianMongMuon!)),
+                  if (r.thoiGianDuKienToi != null) _infoRow(Icons.access_time_rounded, 'Thợ dự kiến tới', _gio(r.thoiGianDuKienToi!)),
                 ],
               ),
             ),
             if (r.tho != null) ...[
               const SizedBox(height: 16),
-              _workerCard(r.tho!, thoiGianDuKienToi: r.thoiGianDuKienToi),
+              _workerCard(r.tho!, thoiGianDuKienToi: r.thoiGianDuKienToi == null ? null : _gio(r.thoiGianDuKienToi!)),
+            ],
+            if (r.baoGia.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _quoteCard(r),
             ],
             const SizedBox(height: 16),
             _timeline(r.trangThai),
             const SizedBox(height: 20),
-            if (r.trangThai == 'CHO_NHAN' || r.trangThai == 'DA_NHAN') ...[
+            if (!_choHuy && (r.trangThai == 'CHO_NHAN' || r.trangThai == 'DA_NHAN')) ...[
               OutlinedButton(
                 onPressed: _cancel,
                 style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger, side: const BorderSide(color: AppTheme.danger)),
@@ -119,7 +141,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
               ElevatedButton.icon(
                 onPressed: () async {
                   final ok = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(builder: (_) => PaymentScreen(requestId: r.id)),
+                    MaterialPageRoute(builder: (_) => PaymentScreen(requestId: r.id, tongTien: r.tongBaoGia)),
                   );
                   if (ok == true) await _load();
                 },
@@ -134,6 +156,9 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                 icon: const Icon(Icons.star_rounded),
                 label: const Text('Đánh giá thợ'),
               ),
+            ],
+            // Server chỉ nhận khiếu nại khi đơn đã có thợ nhận → mở từ DA_NHAN trở đi (trước đây chỉ HOAN_TAT).
+            if (r.trangThai == 'DA_NHAN' || r.trangThai == 'DANG_LAM' || r.trangThai == 'HOAN_TAT') ...[
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ComplaintScreen(requestId: r.id))),
@@ -159,6 +184,51 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
           ],
         ),
       );
+
+  // Báo giá thợ gửi: từng hạng mục + tổng. Dòng vượt giá trần có nhãn đỏ để khách biết mà khiếu nại.
+  Widget _quoteCard(ServiceRequest r) {
+    final fmt = NumberFormat('#,##0', 'vi_VN');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(AppTheme.radius), boxShadow: [AppTheme.cardShadow]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Báo giá', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.text)),
+          const SizedBox(height: 12),
+          for (final b in r.baoGia)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(b.hangMuc, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                        Text('${b.soLuong} × ${fmt.format(b.donGia)} đ', style: Theme.of(context).textTheme.bodySmall),
+                        if (b.vuotTran)
+                          const Text('Vượt trần', style: TextStyle(color: AppTheme.danger, fontSize: 12, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                  Text('${fmt.format(b.thanhTien)} đ', style: const TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          const Divider(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Tổng', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text('${fmt.format(r.tongBaoGia)} đ', style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.primary)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _workerCard(WorkerSummary w, {String? thoiGianDuKienToi}) {
     final hasAvatar = w.anhDaiDien != null && w.anhDaiDien!.isNotEmpty;
