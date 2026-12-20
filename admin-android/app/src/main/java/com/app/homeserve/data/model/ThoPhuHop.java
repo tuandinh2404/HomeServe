@@ -1,0 +1,29 @@
+package com.app.homeserve.data.model;
+
+import androidx.annotation.NonNull;
+
+import com.google.gson.annotations.SerializedName;
+
+public class ThoPhuHop {
+    @SerializedName(value = "id", alternate = {"tho_id", "ma_tho", "thoId", "user_id"})
+    public int id;
+
+    @SerializedName(value = "ho_ten", alternate = {"ten", "hoTen", "ten_tho"})
+    public String hoTen;
+
+    @SerializedName(value = "danh_gia", alternate = {"diem_danh_gia", "so_sao", "diem_trung_binh"})
+    public Double danhGia;
+
+    public ThoPhuHop() {
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        String ten = (hoTen != null && !hoTen.isEmpty()) ? hoTen : ("Thợ #" + id);
+        if (danhGia != null) {
+            return ten + " (" + danhGia + " sao)";
+        }
+        return ten;
+    }
+}

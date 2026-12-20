@@ -1,5 +1,7 @@
 package com.app.homeserve.data.api;
 
+import com.app.homeserve.data.model.DanhSachYeuCau;
+import com.app.homeserve.data.model.ThoPhuHop;
 import com.app.homeserve.data.model.YeuCau;
 
 import java.util.List;
@@ -10,9 +12,11 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface YeuCauApi {
 
+    // Việc của thợ
     @GET("tho/toi/viec")
     Call<List<YeuCau>> layViecCuaToi();
 
@@ -21,4 +25,18 @@ public interface YeuCauApi {
 
     @PATCH("yeu-cau/{id}/trang-thai")
     Call<YeuCau> capNhatTrangThai(@Path("id") int id, @Body Map<String, Object> body);
+
+    // Bàn phân việc (Quản trị)
+    @GET("yeu-cau")
+    Call<DanhSachYeuCau> layYeuCauChoNhan(
+            @Query("trangThai") String trangThai,
+            @Query("trang") int trang,
+            @Query("soLuong") int soLuong
+    );
+
+    @GET("yeu-cau/{id}/tho-phu-hop")
+    Call<List<ThoPhuHop>> layThoPhuHop(@Path("id") int id);
+
+    @PATCH("yeu-cau/{id}/phan-cong")
+    Call<Void> phanCongTho(@Path("id") int id, @Body Map<String, Object> body);
 }

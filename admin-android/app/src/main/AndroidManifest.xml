@@ -29,6 +29,9 @@
             android:name=".ui.admin.AdminMainActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.admin.baocao.ChiTietCongNoActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.auth.SplashActivity"
             android:exported="true">
             <intent-filter>
