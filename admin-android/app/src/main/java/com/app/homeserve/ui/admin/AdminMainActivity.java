@@ -1,11 +1,14 @@
 package com.app.homeserve.ui.admin;
 
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.DieuHuong;
+import com.app.homeserve.data.TokenStore;
 import com.app.homeserve.ui.admin.baocao.BaoCaoFragment;
 import com.app.homeserve.ui.admin.danhmuc.DanhMucFragment;
 import com.app.homeserve.ui.admin.phanviec.BanPhanViecFragment;
@@ -19,6 +22,10 @@ public class AdminMainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_main);
+
+        // Dải trên cùng: tên người đăng nhập + nút Đăng xuất
+        ((TextView) findViewById(R.id.ten_dang_nhap)).setText(TokenStore.get(this).layHoTen());
+        findViewById(R.id.nut_dang_xuat).setOnClickListener(v -> DieuHuong.dangXuat(this));
 
         BottomNavigationView thanhTab = findViewById(R.id.thanh_tab);
         thanhTab.setOnItemSelectedListener(item -> {

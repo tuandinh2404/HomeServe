@@ -8,6 +8,7 @@
     <string name="tab_bao_cao">Báo cáo</string>
     <string name="tab_viec">Việc của tôi</string>
     <string name="tab_ho_so">Hồ sơ</string>
+    <string name="dang_xuat">Đăng xuất</string>
 
     <!-- 3 tab con trong tab "Duyệt" -->
     <string name="duyet_ho_so_tho">Hồ sơ thợ</string>
