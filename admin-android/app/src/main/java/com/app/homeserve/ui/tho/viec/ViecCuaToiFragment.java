@@ -23,6 +23,7 @@ import com.app.homeserve.data.api.ApiClient;
 import com.app.homeserve.data.api.YeuCauApi;
 import com.app.homeserve.data.model.ViecTho;
 import com.app.homeserve.data.model.YeuCau;
+import com.app.homeserve.ui.tho.baogia.TaoBaoGiaActivity;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -117,6 +118,12 @@ public class ViecCuaToiFragment extends Fragment {
             new AlertDialog.Builder(requireContext())
                     .setTitle(tieuDe)
                     .setItems(new String[]{"Bắt đầu làm"}, (dialog, which) -> guiBatDauLam(item.yeuCauId))
+                    .show();
+        } else if (item.dangLam()) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(tieuDe)
+                    .setItems(new String[]{"Báo giá"}, (dialog, which) ->
+                            startActivity(TaoBaoGiaActivity.taoIntent(requireContext(), item.yeuCauId)))
                     .show();
         } else {
             Toast.makeText(requireContext(), item.trangThaiHienThi(), Toast.LENGTH_SHORT).show();

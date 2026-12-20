@@ -1,10 +1,13 @@
 package com.app.homeserve.ui.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -49,7 +52,18 @@ public class LoginActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
 
         btnLogin.setOnClickListener(v -> xuLyDangNhap());
+        findViewById(R.id.btnDangKyTho).setOnClickListener(v ->
+                moDangKyTho.launch(new Intent(this, DangKyThoActivity.class)));
     }
+
+    // Đăng ký thợ xong quay lại đây: điền sẵn email vừa đăng ký, chỉ cần gõ mật khẩu
+    private final ActivityResultLauncher<Intent> moDangKyTho = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), kq -> {
+                if (kq.getResultCode() == RESULT_OK && kq.getData() != null) {
+                    etEmail.setText(kq.getData().getStringExtra(DangKyThoActivity.EXTRA_EMAIL));
+                    etPassword.requestFocus();
+                }
+            });
 
     private void xuLyDangNhap() {
         String email = etEmail.getText() == null ? "" : etEmail.getText().toString().trim();

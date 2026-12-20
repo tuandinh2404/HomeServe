@@ -1,5 +1,6 @@
 package com.app.homeserve.data.api;
 
+import com.app.homeserve.data.model.ChiTietDon;
 import com.app.homeserve.data.model.DanhSachYeuCau;
 import com.app.homeserve.data.model.ThoPhuHop;
 import com.app.homeserve.data.model.ViecTho;
@@ -23,6 +24,10 @@ public interface YeuCauApi {
 
     @PATCH("phan-cong/{id}/nhan")
     Call<Void> phanHoiNhanViec(@Path("id") int id, @Body Map<String, Object> body);
+
+    // Chi tiết 1 đơn (thợ được gán xem được): cần dich_vu_id và các dòng báo giá đã gửi
+    @GET("yeu-cau/{id}")
+    Call<ChiTietDon> layChiTiet(@Path("id") int id);
 
     @PATCH("yeu-cau/{id}/trang-thai")
     Call<YeuCau> capNhatTrangThai(@Path("id") int id, @Body Map<String, Object> body);

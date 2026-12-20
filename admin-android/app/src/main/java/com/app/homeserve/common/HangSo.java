@@ -65,6 +65,11 @@ public final class HangSo {
             case "MOI": return "Mới";
             case "DANG_XU_LY": return "Đang xử lý";
             case "DA_XU_LY": return "Đã xử lý";
+            // khieu_nai.loai
+            case "GIA_VUOT_TRAN": return "Giá vượt trần";
+            case "CHAT_LUONG": return "Chất lượng";
+            case "THAI_DO": return "Thái độ";
+            case "KHAC": return "Khác";
             default: return ma;
         }
     }
