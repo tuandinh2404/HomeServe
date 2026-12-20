@@ -79,6 +79,7 @@ FROM (VALUES
   ('Khóa - Cửa', 'Lắp tay co thủy lực', 'Lắp tay đóng cửa tự động', 'cái', 150000, 300000)
 ) AS v (danh_muc, ten, mo_ta, don_vi, gia_san, gia_tran)
 JOIN danh_muc_dv dm ON dm.ten = v.danh_muc
+-- >>> VIEC 4: DICH VU ID 1 LA THAY O CAM
 ORDER BY dm.id, CASE WHEN v.ten = 'Thay ổ cắm' THEN 0 ELSE 1 END, v.ten;
   
   -- Mục 8: dữ liệu mẫu cho cơ sở dữ liệu demo mới.
@@ -110,6 +111,7 @@ BEGIN
 
   -- Tài khoản mẫu phục vụ hiển thị dữ liệu, không dùng để đăng nhập.
   INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro)
+      -- >>> VIEC 4: THEM DU 10 TAI KHOAN KHACH MAU
   VALUES ('seed8-khach@example.invalid', 'SEED_NO_LOGIN', 'Khách mẫu', 'KHACH')
   RETURNING id INTO khach_mau_id;
 
@@ -190,6 +192,7 @@ BEGIN
       );
 
       -- Mỗi việc đã giao có báo giá; một số báo giá vượt trần để demo quản trị xem xét.
+                  -- >>> VIEC 4: BAO GIA MAU, CO DONG VUOT TRAN
       INSERT INTO bao_gia_chi_tiet (
         yeu_cau_id, tho_id, dich_vu_id, hang_muc,
         so_luong, don_gia, vuot_tran, tao_luc
@@ -211,6 +214,7 @@ BEGIN
       diem_khach := 3 + i % 3;
 
       -- Các yêu cầu hoàn tất có thanh toán tương ứng với tổng báo giá và cấu hình sàn.
+                  -- >>> VIEC 4: THANH TOAN CHO YEU CAU HOAN TAT
       INSERT INTO thanh_toan (
         yeu_cau_id, tong_tien, ti_le_hoa_hong, hoa_hong_san,
         hinh_thuc, thoi_diem
