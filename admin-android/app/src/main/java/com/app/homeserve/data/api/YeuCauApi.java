@@ -2,6 +2,7 @@ package com.app.homeserve.data.api;
 
 import com.app.homeserve.data.model.DanhSachYeuCau;
 import com.app.homeserve.data.model.ThoPhuHop;
+import com.app.homeserve.data.model.ViecTho;
 import com.app.homeserve.data.model.YeuCau;
 
 import java.util.List;
@@ -16,9 +17,9 @@ import retrofit2.http.Query;
 
 public interface YeuCauApi {
 
-    // Việc của thợ
+    // Việc của thợ. Server trả phan_cong_id + yeu_cau_id (không có id) nên dùng model ViecTho.
     @GET("tho/toi/viec")
-    Call<List<YeuCau>> layViecCuaToi();
+    Call<List<ViecTho>> layViecCuaToi();
 
     @PATCH("phan-cong/{id}/nhan")
     Call<Void> phanHoiNhanViec(@Path("id") int id, @Body Map<String, Object> body);

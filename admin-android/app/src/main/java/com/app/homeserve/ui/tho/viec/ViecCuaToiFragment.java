@@ -1,12 +1,12 @@
 package com.app.homeserve.ui.tho.viec;
 
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -16,15 +16,20 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.HangSo;
 import com.app.homeserve.common.LoiApiHelper;
 import com.app.homeserve.common.StateView;
 import com.app.homeserve.data.api.ApiClient;
 import com.app.homeserve.data.api.YeuCauApi;
+import com.app.homeserve.data.model.ViecTho;
 import com.app.homeserve.data.model.YeuCau;
 
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -57,92 +62,94 @@ public class ViecCuaToiFragment extends Fragment {
         rvViecCuaToi.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvViecCuaToi.setAdapter(adapter);
 
-        if (stateView != null) {
-            stateView.setOnThuLai(this::taiDanhSachViec);
-        }
-
+        stateView.setOnThuLai(this::taiDanhSachViec);
         taiDanhSachViec();
     }
 
     private void taiDanhSachViec() {
-        if (stateView != null) stateView.showLoading();
+        stateView.showLoading();
 
-        yeuCauApi.layViecCuaToi().enqueue(new Callback<List<YeuCau>>() {
+        yeuCauApi.layViecCuaToi().enqueue(new Callback<List<ViecTho>>() {
             @Override
-            public void onResponse(@NonNull Call<List<YeuCau>> call, @NonNull Response<List<YeuCau>> response) {
+            public void onResponse(@NonNull Call<List<ViecTho>> call, @NonNull Response<List<ViecTho>> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
-                    List<YeuCau> ds = response.body();
+                    List<ViecTho> ds = response.body();
                     adapter.setData(ds);
-                    if (stateView != null) {
-                        if (ds.isEmpty()) {
-                            stateView.showEmpty("Chưa có công việc nào");
-                        } else {
-                            stateView.showContent();
-                        }
+                    if (ds.isEmpty()) {
+                        stateView.showEmpty("Chưa có công việc nào");
+                    } else {
+                        stateView.showContent();
                     }
                 } else {
-                    if (stateView != null) {
-                        stateView.showError(LoiApiHelper.thongBao(response));
-                    }
+                    stateView.showError(LoiApiHelper.thongBao(response));
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<List<YeuCau>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<List<ViecTho>> call, @NonNull Throwable t) {
                 if (!isAdded()) return;
-                if (stateView != null) {
-                    stateView.showError(LoiApiHelper.LOI_MANG);
-                }
+                stateView.showError(LoiApiHelper.LOI_MANG);
             }
         });
     }
 
-    private void hienMenuThaoTacViec(YeuCau item) {
-        String[] luaChon = {"Nhận việc (nhập giờ tới)", "Từ chối việc", "Bắt đầu làm"};
+    // Chỉ hiện thao tác hợp lệ với trạng thái hiện tại, để không bấm ra lỗi 409 của server.
+    //   Chờ thợ nhận → Nhận / Từ chối   (dùng phanCongId)
+    //   Đã nhận      → Bắt đầu làm      (dùng yeuCauId)
+    //   Còn lại (đang làm, hoàn tất, đã từ chối, đã hủy) → không có thao tác
+    private void hienMenuThaoTacViec(ViecTho item) {
+        String tieuDe = "Đơn #" + item.yeuCauId;
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Đơn #" + item.id + " - " + (item.tenDichVu != null ? item.tenDichVu : ""))
-                .setItems(luaChon, (dialog, which) -> {
-                    if (which == 0) {
-                        hienDialogNhapGioDuKien(item.id);
-                    } else if (which == 1) {
-                        guiPhanHoiNhanViec(item.id, false, null);
-                    } else if (which == 2) {
-                        guiBatDauLam(item.id);
-                    }
-                })
-                .show();
+        if (item.choToiTraLoi()) {
+            String[] luaChon = {"Nhận việc", "Từ chối việc"};
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(tieuDe)
+                    .setItems(luaChon, (dialog, which) -> {
+                        if (which == 0) {
+                            chonGioDuKien(item.phanCongId);
+                        } else {
+                            guiPhanHoiNhanViec(item.phanCongId, false, null);
+                        }
+                    })
+                    .show();
+        } else if (item.choBatDau()) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(tieuDe)
+                    .setItems(new String[]{"Bắt đầu làm"}, (dialog, which) -> guiBatDauLam(item.yeuCauId))
+                    .show();
+        } else {
+            Toast.makeText(requireContext(), item.trangThaiHienThi(), Toast.LENGTH_SHORT).show();
+        }
     }
 
-    private void hienDialogNhapGioDuKien(int id) {
-        EditText edtGio = new EditText(requireContext());
-        edtGio.setHint("VD: 2026-12-20T09:00:00+07:00");
-        edtGio.setText("2026-12-20T09:00:00+07:00");
+    // Chọn ngày rồi chọn giờ dự kiến tới nhà khách (theo giờ Việt Nam).
+    // Trước đây ô nhập để sẵn chuỗi cố định "2026-12-20T09:00:00+07:00" nên thợ dễ gửi nhầm ngày cũ.
+    private void chonGioDuKien(int phanCongId) {
+        Calendar bayGio = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        bayGio.add(Calendar.HOUR_OF_DAY, 1);
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Thời gian dự kiến tới")
-                .setView(edtGio)
-                .setPositiveButton("Nhận việc", (dialog, which) -> {
-                    String thoiGian = edtGio.getText().toString().trim();
-                    if (TextUtils.isEmpty(thoiGian)) {
-                        Toast.makeText(requireContext(), "Cần nhập thời gian dự kiến tới", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    guiPhanHoiNhanViec(id, true, thoiGian);
-                })
-                .setNegativeButton("Hủy", null)
-                .show();
+        DatePickerDialog chonNgay = new DatePickerDialog(requireContext(), (dp, nam, thang, ngay) ->
+                new TimePickerDialog(requireContext(), (tp, gio, phut) -> {
+                    // thang của DatePicker tính từ 0 nên +1. Giờ thợ chọn là giờ Việt Nam → gắn +07:00.
+                    String thoiGian = String.format(Locale.US, "%04d-%02d-%02dT%02d:%02d:00+07:00",
+                            nam, thang + 1, ngay, gio, phut);
+                    guiPhanHoiNhanViec(phanCongId, true, thoiGian);
+                }, bayGio.get(Calendar.HOUR_OF_DAY), bayGio.get(Calendar.MINUTE), true).show(),
+                bayGio.get(Calendar.YEAR), bayGio.get(Calendar.MONTH), bayGio.get(Calendar.DAY_OF_MONTH));
+        chonNgay.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        chonNgay.setTitle("Ngày dự kiến tới");
+        chonNgay.show();
     }
 
-    private void guiPhanHoiNhanViec(int id, boolean chapNhan, @Nullable String thoiGianDuKien) {
+    private void guiPhanHoiNhanViec(int phanCongId, boolean chapNhan, @Nullable String thoiGianDuKien) {
         Map<String, Object> body = new HashMap<>();
         body.put("chap_nhan", chapNhan);
         if (chapNhan && thoiGianDuKien != null) {
             body.put("thoi_gian_du_kien_toi", thoiGianDuKien);
         }
 
-        yeuCauApi.phanHoiNhanViec(id, body).enqueue(new Callback<Void>() {
+        yeuCauApi.phanHoiNhanViec(phanCongId, body).enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
                 if (!isAdded()) return;
@@ -166,11 +173,11 @@ public class ViecCuaToiFragment extends Fragment {
         });
     }
 
-    private void guiBatDauLam(int id) {
+    private void guiBatDauLam(int yeuCauId) {
         Map<String, Object> body = new HashMap<>();
-        body.put("trang_thai", "DANG_LAM");
+        body.put("trang_thai", HangSo.TrangThaiYeuCau.DANG_LAM);
 
-        yeuCauApi.capNhatTrangThai(id, body).enqueue(new Callback<YeuCau>() {
+        yeuCauApi.capNhatTrangThai(yeuCauId, body).enqueue(new Callback<YeuCau>() {
             @Override
             public void onResponse(@NonNull Call<YeuCau> call, @NonNull Response<YeuCau> response) {
                 if (!isAdded()) return;
