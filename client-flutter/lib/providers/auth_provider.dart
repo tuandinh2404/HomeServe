@@ -33,6 +33,13 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Chuyển giữa màn đăng nhập ↔ đăng ký: không mang lỗi của màn kia sang
+  void xoaLoi() {
+    if (_error == null) return;
+    _error = null;
+    notifyListeners();
+  }
+
   Future<bool> login(String email, String matKhau) async {
     _error = null;
     _loading = true;

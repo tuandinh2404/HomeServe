@@ -2,8 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/chung.dart';
 import 'register_screen.dart';
 import '../home/home_screen.dart';
+
+// Logo chữ: ô vuông màu mực + chữ HomeServe (dùng ở đăng nhập, đăng ký, màn chờ)
+class LogoHomeServe extends StatelessWidget {
+  final bool trang; // true = chữ trắng (trên nền màu mực)
+  const LogoHomeServe({super.key, this.trang = false});
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: trang ? Colors.white : AppTheme.primary, borderRadius: BorderRadius.circular(11)),
+            child: Icon(Icons.home_repair_service_rounded, color: trang ? AppTheme.primary : Colors.white, size: 22),
+          ),
+          const SizedBox(width: 10),
+          Text('HomeServe', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: trang ? Colors.white : AppTheme.text)),
+        ],
+      );
+}
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,131 +39,123 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
 
   @override
+  void dispose() {
+    _email.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    FocusScope.of(context).unfocus();
+    if (!_form.currentState!.validate()) return;
+    final ok = await context.read<AuthProvider>().login(_email.text.trim(), _pass.text);
+    if (ok && mounted) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final h = MediaQuery.of(context).size.height;
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: Container(
-        decoration: BoxDecoration(gradient: AppTheme.headerGradient),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: h - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom),
-              child: IntrinsicHeight(
-                child: Column(
+    final tt = Theme.of(context).textTheme;
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(), // chạm chỗ trống để ẩn bàn phím
+      child: Scaffold(
+        body: SafeArea(
+          child: Form(
+            key: _form,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+              children: [
+                const Align(alignment: Alignment.centerLeft, child: LogoHomeServe()),
+                const SizedBox(height: 48),
+                Text('Đăng nhập', style: tt.headlineMedium),
+                const SizedBox(height: 6),
+                Text('Đặt thợ sửa điện, nước, máy lạnh tận nhà.', style: tt.bodyLarge?.copyWith(color: AppTheme.text2)),
+                const SizedBox(height: 28),
+                TextFormField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline_rounded)),
+                  validator: (v) => (v == null || !v.contains('@')) ? 'Nhập email đúng dạng, vd ten@gmail.com' : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _pass,
+                  obscureText: _obscure,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _login(),
+                  decoration: InputDecoration(
+                    labelText: 'Mật khẩu',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                      icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  validator: (v) => (v == null || v.length < 6) ? 'Mật khẩu ít nhất 6 ký tự' : null,
+                ),
+                if (auth.error != null) ...[
+                  const SizedBox(height: 14),
+                  LoiForm(auth.error!),
+                ],
+                const SizedBox(height: 24),
+                NutChinh(label: 'Đăng nhập', busy: auth.loading, onPressed: _login),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const SizedBox(height: 32),
-                    Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-                      ),
-                      child: const Icon(Icons.home_repair_service_rounded, size: 40, color: Colors.white),
+                    Text('Chưa có tài khoản?', style: tt.bodyMedium),
+                    TextButton(
+                      onPressed: () async {
+                        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen()));
+                        if (context.mounted) context.read<AuthProvider>().xoaLoi(); // không mang lỗi đăng ký về đây
+                      },
+                      child: const Text('Đăng ký'),
                     ),
-                    const SizedBox(height: 16),
-                    const Text('HomeServe', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text('Đặt dịch vụ sửa chữa tại nhà', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
-                    const SizedBox(height: 32),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppTheme.bg,
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      child: Form(
-                        key: _form,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Chào mừng trở lại', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.text)),
-                            const SizedBox(height: 4),
-                            const Text('Đăng nhập để tiếp tục', style: TextStyle(color: AppTheme.muted, fontSize: 14)),
-                            const SizedBox(height: 24),
-                            TextFormField(
-                              controller: _email,
-                              keyboardType: TextInputType.emailAddress,
-                              decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline_rounded)),
-                              validator: (v) => (v == null || !v.contains('@')) ? 'Email không hợp lệ' : null,
-                            ),
-                            const SizedBox(height: 14),
-                            TextFormField(
-                              controller: _pass,
-                              obscureText: _obscure,
-                              decoration: InputDecoration(
-                                labelText: 'Mật khẩu',
-                                prefixIcon: const Icon(Icons.lock_outline_rounded),
-                                suffixIcon: IconButton(
-                                  icon: Icon(_obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: AppTheme.muted),
-                                  onPressed: () => setState(() => _obscure = !_obscure),
-                                ),
-                              ),
-                              validator: (v) => (v == null || v.length < 6) ? 'Mật khẩu tối thiểu 6 ký tự' : null,
-                            ),
-                            if (auth.error != null) ...[
-                              const SizedBox(height: 10),
-                              Text(auth.error!, style: const TextStyle(color: AppTheme.danger, fontSize: 13)),
-                            ],
-                            const SizedBox(height: 22),
-                            ElevatedButton(
-                              onPressed: auth.loading
-                                  ? null
-                                  : () async {
-                                      if (!_form.currentState!.validate()) return;
-                                      final ok = await context.read<AuthProvider>().login(_email.text.trim(), _pass.text);
-                                      if (ok && context.mounted) {
-                                        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
-                                      }
-                                    },
-                              child: auth.loading
-                                  ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.2))
-                                  : const Text('Đăng nhập'),
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text('Chưa có tài khoản? ', style: TextStyle(color: AppTheme.text2)),
-                                GestureDetector(
-                                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                                  child: const Text('Đăng ký ngay', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w700)),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppTheme.surface,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppTheme.border),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Icon(Icons.info_outline_rounded, size: 16, color: AppTheme.muted),
-                                  SizedBox(width: 8),
-                                  Expanded(child: Text('Tài khoản mẫu: khach1@gmail.com / 123456', style: TextStyle(color: AppTheme.muted, fontSize: 12))),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                   ],
                 ),
-              ),
+                const SizedBox(height: 28),
+                // Dành cho buổi demo / giảng viên chấm: điền sẵn tài khoản khách mẫu có sẵn đơn
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => setState(() {
+                      _email.text = 'khach@homeserve.vn';
+                      _pass.text = '123456';
+                    }),
+                    icon: const Icon(Icons.person_search_outlined, size: 19),
+                    label: const Text('Dùng tài khoản mẫu'),
+                    style: TextButton.styleFrom(foregroundColor: AppTheme.text2),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+// Hộp lỗi dưới form: nền đỏ nhạt + biểu tượng, đọc được ngay (màn đăng ký dùng lại)
+class LoiForm extends StatelessWidget {
+  final String text;
+  const LoiForm(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: AppTheme.dangerSoft, borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline_rounded, color: AppTheme.danger, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: const TextStyle(color: AppTheme.danger, fontSize: 14, height: 1.4))),
+          ],
+        ),
+      );
 }

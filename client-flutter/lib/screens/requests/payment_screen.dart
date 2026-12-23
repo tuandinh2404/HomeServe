@@ -1,7 +1,8 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/dinh_dang.dart';
+import '../../widgets/chung.dart';
 
 class PaymentScreen extends StatefulWidget {
   final int requestId;
@@ -16,19 +17,24 @@ class _PaymentScreenState extends State<PaymentScreen> {
   String _method = 'TIEN_MAT';
   bool _processing = false;
 
+  static const _cachTra = {
+    'TIEN_MAT': ('Tiền mặt', 'Trả trực tiếp cho thợ', Icons.payments_outlined),
+    'CHUYEN_KHOAN': ('Chuyển khoản', 'Chuyển vào tài khoản thợ đưa', Icons.account_balance_outlined),
+  };
+
   Future<void> _pay() async {
     setState(() => _processing = true);
     try {
       await ApiService.pay(yeuCauId: widget.requestId, hinhThuc: _method);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanh toán thành công')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã thanh toán. Đơn hoàn tất.')));
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Không gửi được. Kiểm tra mạng rồi thử lại.')));
     } finally {
       if (mounted) setState(() => _processing = false);
     }
@@ -36,68 +42,48 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: AppTheme.bg,
-      appBar: AppBar(backgroundColor: AppTheme.bg, foregroundColor: AppTheme.text, elevation: 0, title: const Text('Thanh toán')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(AppTheme.radius), boxShadow: [AppTheme.cardShadow]),
-              // Khách chỉ cần biết số phải trả; hoa hồng là chuyện giữa thợ và sàn.
-              child: _row('Tổng tiền', '${NumberFormat('#,##0', 'vi_VN').format(widget.tongTien)} đ', bold: true, color: AppTheme.primary),
-            ),
-            const SizedBox(height: 20),
-            const Text('Phương thức thanh toán', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.text)),
-            const SizedBox(height: 10),
-            _methodTile('TIEN_MAT', 'Tiền mặt', Icons.payments_outlined),
-            _methodTile('CHUYEN_KHOAN', 'Chuyển khoản', Icons.account_balance_outlined),
-            const Spacer(),
-            ElevatedButton.icon(
-              onPressed: _processing ? null : _pay,
-              icon: const Icon(Icons.check_circle_outline_rounded),
-              label: _processing
-                  ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.2))
-                  : const Text('Xác nhận thanh toán'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(String k, String v, {bool bold = false, Color? color}) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      appBar: AppBar(title: const Text('Thanh toán')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Text(k, style: TextStyle(color: bold ? AppTheme.text : AppTheme.text2, fontWeight: bold ? FontWeight.w600 : FontWeight.w400)),
-          Text(v, style: TextStyle(fontWeight: FontWeight.w700, color: color ?? AppTheme.text)),
+          // Khách chỉ cần biết số phải trả; hoa hồng là chuyện giữa thợ và sàn.
+          Text('Số tiền cần trả', style: tt.bodyMedium),
+          const SizedBox(height: 4),
+          Text(DinhDang.tien(widget.tongTien), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: AppTheme.text, letterSpacing: -0.5, fontFeatures: AppTheme.soDeu)),
+          const SizedBox(height: 4),
+          Text('Đơn ${DinhDang.soPhieu(widget.requestId).toLowerCase()} · theo báo giá của thợ', style: tt.bodySmall?.copyWith(fontFeatures: AppTheme.soDeu)),
+          const SectionHeader('Cách trả', padding: EdgeInsets.fromLTRB(0, 28, 0, 10)),
+          RadioGroup<String>(
+            groupValue: _method,
+            onChanged: (v) => setState(() => _method = v ?? _method),
+            child: NhomDong(children: [
+              for (final e in _cachTra.entries)
+                RadioListTile<String>(
+                  value: e.key,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                  secondary: Icon(e.value.$3, color: _method == e.key ? AppTheme.primary : AppTheme.muted),
+                  title: Text(e.value.$1, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5)),
+                  subtitle: Text(e.value.$2, style: tt.bodySmall),
+                  controlAffinity: ListTileControlAffinity.trailing,
+                ),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.muted),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Chỉ xác nhận khi thợ đã sửa xong và bạn đã trả tiền. Sau đó bạn có thể đánh giá thợ.', style: tt.bodyMedium)),
+            ],
+          ),
         ],
-      );
-
-  Widget _methodTile(String value, String label, IconData icon) {
-    final selected = _method == value;
-    return GestureDetector(
-      onTap: () => setState(() => _method = value),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? AppTheme.primary : AppTheme.border, width: selected ? 1.6 : 1),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: selected ? AppTheme.primary : AppTheme.muted),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w600 : FontWeight.w500))),
-            if (selected) const Icon(Icons.check_circle_rounded, color: AppTheme.primary),
-          ],
-        ),
       ),
+      bottomNavigationBar: BottomActionBar(children: [
+        NutChinh(label: 'Xác nhận đã trả ${DinhDang.tien(widget.tongTien)}', busy: _processing, onPressed: _pay),
+      ]),
     );
   }
 }

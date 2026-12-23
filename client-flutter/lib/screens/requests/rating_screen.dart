@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/chung.dart';
 
 class RatingScreen extends StatefulWidget {
   final int requestId;
   final int workerId;
-  const RatingScreen({super.key, required this.requestId, required this.workerId});
+  final String? tenTho;
+  const RatingScreen({super.key, required this.requestId, required this.workerId, this.tenTho});
   @override
   State<RatingScreen> createState() => _RatingScreenState();
 }
@@ -15,7 +17,15 @@ class _RatingScreenState extends State<RatingScreen> {
   final _comment = TextEditingController();
   bool _submitting = false;
 
-  // Gửi POST /danh-gia thật (trước đây chỉ chờ 1 giây rồi báo thành công, không lưu gì).
+  static const _nhan = ['Rất tệ', 'Chưa ổn', 'Bình thường', 'Tốt', 'Rất hài lòng'];
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  // Gửi POST /danh-gia thật
   Future<void> _submit() async {
     setState(() => _submitting = true);
     try {
@@ -35,53 +45,44 @@ class _RatingScreenState extends State<RatingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final labels = ['Rất tệ', 'Tệ', 'Bình thường', 'Tốt', 'Xuất sắc'];
+    final tt = Theme.of(context).textTheme;
+    final ten = widget.tenTho ?? 'thợ';
     return Scaffold(
-      backgroundColor: AppTheme.bg,
-      appBar: AppBar(backgroundColor: AppTheme.bg, foregroundColor: AppTheme.text, elevation: 0, title: const Text('Đánh giá')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
-              child: const Icon(Icons.person_rounded, size: 40, color: AppTheme.primary),
-            ),
-            const SizedBox(height: 16),
-            const Text('Bạn hài lòng với dịch vụ?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.text)),
-            const SizedBox(height: 6),
-            Text(labels[_stars - 1], style: const TextStyle(color: AppTheme.accent, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(5, (i) {
-                final v = i + 1;
-                return IconButton(
-                  icon: Icon(v <= _stars ? Icons.star_rounded : Icons.star_outline_rounded, size: 40, color: AppTheme.accent),
-                  onPressed: () => setState(() => _stars = v),
-                );
-              }),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _comment,
-              maxLines: 4,
-              maxLength: 1000,
-              decoration: const InputDecoration(labelText: 'Nhận xét (tuỳ chọn)', alignLabelWithHint: true),
-            ),
-            const Spacer(),
-            ElevatedButton(
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.2))
-                  : const Text('Gửi đánh giá'),
-            ),
-          ],
-        ),
+      appBar: AppBar(title: const Text('Đánh giá thợ')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          Center(child: InitialsAvatar(name: ten, size: 72)),
+          const SizedBox(height: 14),
+          Text('$ten làm việc thế nào?', style: tt.headlineSmall, textAlign: TextAlign.center),
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (i) {
+              final v = i + 1;
+              return IconButton(
+                tooltip: '$v sao',
+                iconSize: 44,
+                padding: const EdgeInsets.all(4),
+                icon: Icon(v <= _stars ? Icons.star_rounded : Icons.star_outline_rounded, color: v <= _stars ? AppTheme.star : AppTheme.border),
+                onPressed: () => setState(() => _stars = v),
+              );
+            }),
+          ),
+          Text(_nhan[_stars - 1], textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.text)),
+          const SizedBox(height: 24),
+          TextField(
+            controller: _comment,
+            maxLines: 4,
+            maxLength: 1000,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: 'Nhận xét (không bắt buộc)', hintText: 'Đúng giờ, gọn gàng, giải thích rõ…', alignLabelWithHint: true),
+          ),
+        ],
       ),
+      bottomNavigationBar: BottomActionBar(children: [
+        NutChinh(label: 'Gửi đánh giá', busy: _submitting, onPressed: _submit),
+      ]),
     );
   }
 }
