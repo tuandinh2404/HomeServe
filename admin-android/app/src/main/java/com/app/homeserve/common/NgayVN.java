@@ -63,6 +63,24 @@ public final class NgayVN {
         }
     }
 
+    // Thời điểm server gửi (UTC) → "13:22 · T2, 21/12" giờ Việt Nam (khác năm nay thì thêm "/2025").
+    // Dùng trên thẻ đơn, giống app khách. Đọc không được thì trả nguyên chuỗi.
+    public static String gio(String thoiDiem) {
+        if (thoiDiem == null) return "";
+        try {
+            Date d = dinhDang("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", GIO_UTC).parse(thoiDiem);
+            Calendar c = Calendar.getInstance(GIO_VN);
+            c.setTime(d);
+            String[] thu = {"CN", "T2", "T3", "T4", "T5", "T6", "T7"};
+            String s = dinhDang("HH:mm", GIO_VN).format(d) + " · " + thu[c.get(Calendar.DAY_OF_WEEK) - 1]
+                    + ", " + dinhDang("dd/MM", GIO_VN).format(d);
+            if (c.get(Calendar.YEAR) != Calendar.getInstance(GIO_VN).get(Calendar.YEAR)) s += "/" + c.get(Calendar.YEAR);
+            return s;
+        } catch (ParseException e) {
+            return thoiDiem;
+        }
+    }
+
     // SimpleDateFormat không dùng chung giữa nhiều luồng được, nên mỗi lần gọi tạo cái mới
     private static SimpleDateFormat dinhDang(String mau, TimeZone muiGio) {
         SimpleDateFormat f = new SimpleDateFormat(mau, Locale.US);

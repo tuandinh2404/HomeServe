@@ -7,7 +7,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.app.homeserve.R;
-import com.app.homeserve.common.HangSo;
+import com.app.homeserve.common.Phieu;
 import com.app.homeserve.common.NgayVN;
 import com.app.homeserve.data.model.YeuCau;
 import java.util.List;
@@ -42,12 +42,16 @@ public class YeuCauAdapter extends RecyclerView.Adapter<YeuCauAdapter.YeuCauView
     @Override
     public void onBindViewHolder(@NonNull YeuCauViewHolder holder, int position) {
         YeuCau yeuCau = danhSachYeuCau.get(position);
+        holder.tvSoPhieu.setText(Phieu.so(yeuCau.id));
         holder.tvTenDichVu.setText(yeuCau.tenDichVu);
-        holder.tvDiaChi.setText(yeuCau.diaChi);
-        // Server gửi giờ UTC dạng ISO → đổi sang "dd/MM/yyyy HH:mm" giờ Việt Nam
-        holder.tvThoiGian.setText(NgayVN.hien(yeuCau.thoiGianMongMuon));
-        // "CHO_NHAN" → "Chờ nhận"
-        holder.tvTrangThai.setText(HangSo.tenHienThi(yeuCau.trangThai));
+        boolean coKhach = yeuCau.tenKhach != null && !yeuCau.tenKhach.isEmpty();
+        holder.tvKhach.setVisibility(coKhach ? View.VISIBLE : View.GONE);
+        holder.tvKhach.setText(coKhach ? "Khách: " + yeuCau.tenKhach : "");
+        holder.tvDiaChi.setText(Phieu.diaChi(yeuCau.diaChi, yeuCau.tenKhuVuc));
+        // Server gửi giờ UTC dạng ISO → "13:22 · T2, 21/12" giờ Việt Nam
+        holder.tvThoiGian.setText("Hẹn " + NgayVN.gio(yeuCau.thoiGianMongMuon));
+        // "CHO_NHAN" → nhãn "Chờ nhận" màu xám
+        Phieu.nhan(holder.tvTrangThai, yeuCau.trangThai);
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onItemClick(yeuCau);
@@ -60,11 +64,13 @@ public class YeuCauAdapter extends RecyclerView.Adapter<YeuCauAdapter.YeuCauView
     }
 
     static class YeuCauViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTenDichVu, tvDiaChi, tvThoiGian, tvTrangThai;
+        TextView tvSoPhieu, tvTenDichVu, tvKhach, tvDiaChi, tvThoiGian, tvTrangThai;
 
         public YeuCauViewHolder(@NonNull View itemView) {
             super(itemView);
+            tvSoPhieu = itemView.findViewById(R.id.tvSoPhieu);
             tvTenDichVu = itemView.findViewById(R.id.tvTenDichVu);
+            tvKhach = itemView.findViewById(R.id.tvKhach);
             tvDiaChi = itemView.findViewById(R.id.tvDiaChi);
             tvThoiGian = itemView.findViewById(R.id.tvThoiGian);
             tvTrangThai = itemView.findViewById(R.id.tvTrangThai);

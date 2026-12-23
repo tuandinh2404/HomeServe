@@ -18,21 +18,21 @@
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_cho_duyet"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.HS.Chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/hs_cho_duyet" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_da_duyet"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.HS.Chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/hs_da_duyet" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_tu_choi"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.HS.Chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/hs_tu_choi" />

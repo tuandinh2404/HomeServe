@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
 import com.app.homeserve.common.HangSo;
+import com.app.homeserve.common.Phieu;
 import com.app.homeserve.common.LoiApiHelper;
 import com.app.homeserve.common.StateView;
 import com.app.homeserve.data.api.ApiClient;
@@ -100,7 +101,7 @@ public class ViecCuaToiFragment extends Fragment {
     //   Đã nhận      → Bắt đầu làm      (dùng yeuCauId)
     //   Còn lại (đang làm, hoàn tất, đã từ chối, đã hủy) → không có thao tác
     private void hienMenuThaoTacViec(ViecTho item) {
-        String tieuDe = "Đơn #" + item.yeuCauId;
+        String tieuDe = "Đơn " + Phieu.so(item.yeuCauId).toLowerCase(java.util.Locale.ROOT);   // "Đơn số 000124"
 
         if (item.choToiTraLoi()) {
             String[] luaChon = {"Nhận việc", "Từ chối việc"};

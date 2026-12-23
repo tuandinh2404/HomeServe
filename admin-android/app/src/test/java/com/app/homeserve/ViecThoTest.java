@@ -31,7 +31,8 @@ public class ViecThoTest {
         ViecTho v = doc("CHO_THO_NHAN", "CHO_NHAN");
         assertTrue(v.choToiTraLoi());
         assertFalse(v.choBatDau());
-        assertEquals("Chờ thợ nhận", v.trangThaiHienThi());
+        assertEquals("Chờ bạn trả lời", v.trangThaiHienThi());
+        assertEquals("CHO_THO_NHAN", v.maTrangThai());   // màu nhãn: xám
     }
 
     @Test
@@ -49,6 +50,7 @@ public class ViecThoTest {
         // khách hủy khi thợ chưa trả lời → hiện "Đã hủy", không cho nhận
         ViecTho huy = doc("CHO_THO_NHAN", "HUY");
         assertEquals("Đã hủy", huy.trangThaiHienThi());
+        assertEquals("HUY", huy.maTrangThai());          // màu nhãn + con dấu: đỏ
         assertFalse(huy.choToiTraLoi());
         assertFalse(doc("DA_NHAN", "DANG_LAM").choBatDau());
     }

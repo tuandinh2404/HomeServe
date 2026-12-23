@@ -2,37 +2,66 @@
 <!-- Vỏ màn hình chính của Thợ. Giống activity_admin_main.xml, chỉ khác menu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Dải trên cùng: giống activity_admin_main.xml -->
+    <!-- Đầu trang: tên tab đang mở (to) + người đang đăng nhập (nhỏ), nút Đăng xuất bên phải -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="4dp">
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/ten_dang_nhap"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceTitleSmall" />
+            android:orientation="vertical">
 
-        <Button
+            <TextView
+                android:id="@+id/tieu_de_tab"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:freezesText="true"
+                android:fontFamily="sans-serif-medium"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                tools:ignore="UnusedAttribute"
+                tools:text="Phân việc" />
+
+            <TextView
+                android:id="@+id/ten_dang_nhap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:drawableStart="@drawable/ic_nguoi"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Trần Văn Điện" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/nut_dang_xuat"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/dang_xuat" />
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/dang_xuat"
+            app:icon="@drawable/ic_dang_xuat"
+            app:iconTint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
+    <!-- Fragment của tab đang chọn được gắn vào đây -->
     <FrameLayout
         android:id="@+id/khung_noi_dung"
         android:layout_width="match_parent"

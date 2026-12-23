@@ -1,5 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bảng màu "Phiếu sửa chữa", dùng chung với app khách (Flutter, lib/theme/app_theme.dart).
+     Màn hình KHÔNG gọi thẳng các màu này: layout dùng ?attr/colorPrimary, ?attr/colorError...
+     (vai trò màu của Material 3), theme ở themes.xml nối vai trò với màu ở đây.
+     Chế độ tối: cùng tên màu, giá trị nằm ở values-night/colors.xml. -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Màu chính: xanh mực than (nút, tab đang chọn, đơn "Đã nhận") -->
+    <color name="hs_chinh">#23408E</color>
+    <color name="hs_tren_chinh">#FFFFFF</color>
+    <color name="hs_chinh_nhat">#E3E9F7</color>
+    <color name="hs_tren_chinh_nhat">#172B63</color>
+
+    <!-- Màu phụ: xám xanh (đơn "Chờ nhận", chip đang chọn) -->
+    <color name="hs_phu">#4F5970</color>
+    <color name="hs_phu_nhat">#E9ECF2</color>
+    <color name="hs_tren_phu_nhat">#2A3142</color>
+
+    <!-- Hổ phách: đơn "Đang làm", báo giá cần chú ý -->
+    <color name="hs_vang">#9A5B00</color>
+    <color name="hs_vang_nhat">#FFF0D4</color>
+    <color name="hs_tren_vang_nhat">#5C3600</color>
+
+    <!-- Xanh lá: "Hoàn tất", "Đã duyệt" -->
+    <color name="hs_xanh">#1E7A46</color>
+    <color name="hs_xanh_nhat">#E1F2E7</color>
+
+    <!-- Đỏ con dấu: xóa, hủy, từ chối, vượt giá trần -->
+    <color name="hs_do">#C2362B</color>
+    <color name="hs_do_nhat">#FBE7E5</color>
+    <color name="hs_tren_do_nhat">#7A1E17</color>
+
+    <!-- Nền trang xám nhạt, thẻ trắng, chữ 2 mức đậm, viền 2 mức -->
+    <color name="hs_nen">#F1F3F7</color>
+    <color name="hs_the">#FFFFFF</color>
+    <color name="hs_o_dam">#E9ECF2</color>
+    <color name="hs_chu">#141A26</color>
+    <color name="hs_chu_phu">#4A5366</color>
+    <color name="hs_vien_ro">#8A92A3</color>
+    <color name="hs_vien">#DDE2EA</color>
+    <color name="hs_nen_dao">#2A3142</color>
+    <color name="hs_chinh_dao">#B4C5F5</color>
 </resources>

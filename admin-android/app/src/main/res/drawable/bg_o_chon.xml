@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung của ô chọn (Spinner): giống ô nhập chữ, thêm mũi tên xuống bên phải -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <solid android:color="?attr/colorSurfaceContainerLowest" />
+            <stroke android:width="1dp" android:color="?attr/colorOutline" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_mui_ten_xuong" android:end="14dp" android:gravity="end|center_vertical" />
+</layer-list>

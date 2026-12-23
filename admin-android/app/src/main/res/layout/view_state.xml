@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lớp phủ của StateView: vòng xoay khi đang tải, câu thông báo, nút Thử lại.
+<!-- Lớp phủ của StateView: vòng xoay khi đang tải; icon + câu thông báo khi trống / lỗi; nút Thử lại.
      clickable + focusable: chặn bấm xuyên xuống danh sách phía dưới khi lớp phủ đang hiện. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clickable="true"
@@ -10,20 +11,34 @@
     android:orientation="vertical"
     android:padding="32dp">
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/pb_dang_tai"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        app:indicatorSize="36dp" />
+
+    <!-- Hộp trống (không có dữ liệu) hoặc mây gạch chéo (lỗi). Đặt ở StateView -->
+    <ImageView
+        android:id="@+id/iv_bieu_tuong"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:alpha="0.6"
+        android:importantForAccessibility="no"
+        app:tint="?attr/colorOnSurfaceVariant" />
 
     <TextView
         android:id="@+id/tv_thong_bao"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:gravity="center"
-        android:textSize="16sp" />
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 
     <Button
         android:id="@+id/btn_thu_lai"
+        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"

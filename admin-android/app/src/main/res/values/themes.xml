@@ -1,9 +1,157 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Theme chung của app. Mọi màn hình lấy màu, góc bo và kiểu nút / thẻ / ô nhập từ đây,
+         nên đổi một chỗ là cả app đổi theo. Chế độ tối dùng cùng theme này: chỉ khác giá trị màu
+         (values-night/colors.xml) và màu biểu tượng trên thanh trạng thái (values-night/bools.xml). -->
     <style name="Base.Theme.Homeserveandroid" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Vai trò màu của Material 3 → bảng màu ở colors.xml -->
+        <item name="colorPrimary">@color/hs_chinh</item>
+        <item name="colorOnPrimary">@color/hs_tren_chinh</item>
+        <item name="colorPrimaryContainer">@color/hs_chinh_nhat</item>
+        <item name="colorOnPrimaryContainer">@color/hs_tren_chinh_nhat</item>
+        <item name="colorPrimaryInverse">@color/hs_chinh_dao</item>
+        <!-- secondaryContainer: nền tab đang chọn ở thanh dưới + chip đang chọn → xanh nhạt -->
+        <item name="colorSecondary">@color/hs_phu</item>
+        <item name="colorOnSecondary">@color/hs_phu_nhat</item>
+        <item name="colorSecondaryContainer">@color/hs_chinh_nhat</item>
+        <item name="colorOnSecondaryContainer">@color/hs_tren_chinh_nhat</item>
+        <item name="colorTertiary">@color/hs_vang</item>
+        <item name="colorOnTertiary">@color/hs_vang_nhat</item>
+        <item name="colorTertiaryContainer">@color/hs_vang_nhat</item>
+        <item name="colorOnTertiaryContainer">@color/hs_tren_vang_nhat</item>
+        <item name="colorError">@color/hs_do</item>
+        <item name="colorOnError">@color/hs_do_nhat</item>
+        <item name="colorErrorContainer">@color/hs_do_nhat</item>
+        <item name="colorOnErrorContainer">@color/hs_tren_do_nhat</item>
+        <!-- Nền trang xám nhạt; thẻ, hộp thoại, thanh tab dưới màu trắng (các tầng "container") -->
+        <item name="android:colorBackground">@color/hs_nen</item>
+        <item name="colorOnBackground">@color/hs_chu</item>
+        <item name="colorSurface">@color/hs_nen</item>
+        <item name="colorOnSurface">@color/hs_chu</item>
+        <item name="colorSurfaceVariant">@color/hs_o_dam</item>
+        <item name="colorOnSurfaceVariant">@color/hs_chu_phu</item>
+        <item name="colorSurfaceContainerLowest">@color/hs_the</item>
+        <item name="colorSurfaceContainerLow">@color/hs_the</item>
+        <item name="colorSurfaceContainer">@color/hs_the</item>
+        <item name="colorSurfaceContainerHigh">@color/hs_the</item>
+        <item name="colorSurfaceContainerHighest">@color/hs_o_dam</item>
+        <item name="colorSurfaceInverse">@color/hs_nen_dao</item>
+        <item name="colorOnSurfaceInverse">@color/hs_nen</item>
+        <item name="colorOutline">@color/hs_vien_ro</item>
+        <item name="colorOutlineVariant">@color/hs_vien</item>
+
+        <!-- Thanh trạng thái / điều hướng cùng màu nền trang, biểu tượng tối trên nền sáng -->
+        <item name="android:windowBackground">@color/hs_nen</item>
+        <item name="android:statusBarColor">@color/hs_nen</item>
+        <item name="android:navigationBarColor">@color/hs_the</item>
+        <item name="android:windowLightStatusBar">@bool/hs_nen_sang</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/hs_nen_sang</item>
+
+        <!-- Góc bo: thẻ 14dp (giống app khách) -->
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.HS.Bo14</item>
+
+        <!-- Kiểu mặc định khi layout không ghi style riêng -->
+        <item name="materialCardViewStyle">@style/Widget.HS.The</item>
+        <item name="materialButtonStyle">@style/Widget.HS.Nut</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.HS.NutVien</item>
+        <item name="textInputStyle">@style/Widget.HS.ONhap</item>
+        <item name="chipStyle">@style/Widget.HS.Chip</item>
+        <item name="spinnerStyle">@style/Widget.HS.Spinner</item>
+        <item name="android:spinnerStyle">@style/Widget.HS.Spinner</item>
     </style>
 
     <style name="Theme.Homeserveandroid" parent="Base.Theme.Homeserveandroid" />
+
+    <style name="ShapeAppearance.HS.Bo14" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+
+    <style name="ShapeAppearance.HS.Tron" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Thẻ: nền trắng, viền mảnh 1dp, không đổ bóng -->
+    <style name="Widget.HS.The" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Nút chính: cao 52dp, bo 14dp (Material 3 mặc định bo tròn hẳn) -->
+    <style name="Widget.HS.Nut" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.HS.Bo14</item>
+    </style>
+
+    <style name="Widget.HS.NutVien" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.HS.Bo14</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
+
+    <!-- Ô nhập: nền trắng trên trang xám, bo 14dp -->
+    <style name="Widget.HS.ONhap" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.HS.Bo14</item>
+    </style>
+
+    <!-- Chip lọc: hình viên thuốc, chưa chọn thì nền trắng -->
+    <style name="Widget.HS.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance.HS.Tron</item>
+        <item name="chipBackgroundColor">@color/hs_chip_nen</item>
+        <item name="chipStrokeColor">@color/hs_chip_vien</item>
+    </style>
+
+    <!-- Ô chọn (Nghề, Khu vực...): khung giống ô nhập, mũi tên bên phải -->
+    <style name="Widget.HS.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/bg_o_chon</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">44dp</item>
+    </style>
+
+    <!-- ===== Thẻ đơn kiểu "phiếu" (item_yeu_cau.xml, item_viec_tho.xml) ===== -->
+
+    <!-- Nhãn trạng thái: chấm + chữ trong viên thuốc. Màu đặt bằng Phieu.nhan() -->
+    <style name="Widget.HS.NhanTrangThai" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_nhan</item>
+        <item name="android:drawableStart">@drawable/ic_cham</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+    </style>
+
+    <!-- Con dấu tròn nghiêng "HOÀN TẤT" / "ĐÃ HỦY". Màu + chữ đặt bằng Phieu.conDau() -->
+    <style name="Widget.HS.ConDau" parent="">
+        <item name="android:layout_width">68dp</item>
+        <item name="android:layout_height">68dp</item>
+        <item name="android:background">@drawable/bg_con_dau</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:rotation">-12</item>
+        <item name="android:alpha">0.9</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- Một dòng thông tin có icon đứng trước: giờ hẹn, địa chỉ -->
+    <style name="Widget.HS.DongPhieu" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
 </resources>

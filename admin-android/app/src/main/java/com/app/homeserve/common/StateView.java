@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -35,6 +36,7 @@ public class StateView extends FrameLayout {
 
     private final View lopPhu;
     private final ProgressBar pbDangTai;
+    private final ImageView ivBieuTuong;
     private final TextView tvThongBao;
     private final Button btnThuLai;
     @Nullable private Runnable thuLai;
@@ -47,6 +49,7 @@ public class StateView extends FrameLayout {
         super(context, attrs);
         lopPhu = LayoutInflater.from(context).inflate(R.layout.view_state, this, false);
         pbDangTai = lopPhu.findViewById(R.id.pb_dang_tai);
+        ivBieuTuong = lopPhu.findViewById(R.id.iv_bieu_tuong);
         tvThongBao = lopPhu.findViewById(R.id.tv_thong_bao);
         btnThuLai = lopPhu.findViewById(R.id.btn_thu_lai);
         btnThuLai.setOnClickListener(v -> {
@@ -68,7 +71,7 @@ public class StateView extends FrameLayout {
     }
 
     public void showLoading() {
-        hienLopPhu(true, null, false);
+        hienLopPhu(true, 0, null, false);
     }
 
     public void showContent() {
@@ -77,16 +80,19 @@ public class StateView extends FrameLayout {
     }
 
     public void showEmpty(String thongBao) {
-        hienLopPhu(false, thongBao, false);
+        hienLopPhu(false, R.drawable.ic_trong, thongBao, false);
     }
 
     public void showError(String thongBao) {
-        hienLopPhu(false, thongBao, thuLai != null);   // chỉ hiện nút khi đã gắn setOnThuLai
+        hienLopPhu(false, R.drawable.ic_loi_mang, thongBao, thuLai != null);   // chỉ hiện nút khi đã gắn setOnThuLai
     }
 
-    private void hienLopPhu(boolean dangTai, @Nullable String thongBao, boolean coNutThuLai) {
+    // bieuTuong = 0: không hiện icon (lúc đang tải)
+    private void hienLopPhu(boolean dangTai, int bieuTuong, @Nullable String thongBao, boolean coNutThuLai) {
         datNoiDung(GONE);
         pbDangTai.setVisibility(dangTai ? VISIBLE : GONE);
+        ivBieuTuong.setVisibility(bieuTuong == 0 ? GONE : VISIBLE);
+        if (bieuTuong != 0) ivBieuTuong.setImageResource(bieuTuong);
         tvThongBao.setText(thongBao);
         tvThongBao.setVisibility(thongBao == null ? GONE : VISIBLE);
         btnThuLai.setVisibility(coNutThuLai ? VISIBLE : GONE);

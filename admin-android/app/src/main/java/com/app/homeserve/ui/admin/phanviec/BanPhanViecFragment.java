@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -106,7 +108,7 @@ public class BanPhanViecFragment extends Fragment {
     }
 
     private void moDialogPhanCong(YeuCau yeuCau) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(requireContext());   // khung hộp thoại Material 3
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_phan_cong, null);
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
