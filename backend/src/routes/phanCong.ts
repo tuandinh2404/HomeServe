@@ -3,6 +3,7 @@ import { Router } from "express";
 import { pool, giaoDich } from "../db.js";
 import { loi } from "../loi.js";
 import { canDangNhap, chiCho } from "../middleware/xacThuc.js";
+import { SQL_TEN_NGHE } from "./hoSoTho.js";
 
 export const phanCongRouter = Router();
 
@@ -29,11 +30,12 @@ phanCongRouter.get(
     }
 
     const { khu_vuc_id, danh_muc_id } = yeuCau.rows[0];
+    // Thợ đa năng: chỉ cần 1 trong các nghề của thợ khớp danh mục của dịch vụ.
     const tho = await pool.query(
-      `SELECT hs.nguoi_dung_id AS tho_id, nd.ho_ten, hs.diem_tb, hs.so_viec
+      `SELECT hs.nguoi_dung_id AS tho_id, nd.ho_ten, hs.diem_tb, hs.so_viec, ${SQL_TEN_NGHE} AS ten_nghe
        FROM ho_so_tho hs
        JOIN nguoi_dung nd ON nd.id = hs.nguoi_dung_id
-       WHERE hs.nghe_id = $1
+       WHERE EXISTS (SELECT 1 FROM tho_nghe tn WHERE tn.ho_so_tho_id = hs.id AND tn.danh_muc_id = $1)
          AND hs.khu_vuc_id = $2
          AND hs.trang_thai_duyet = 'DA_DUYET'
        ORDER BY hs.diem_tb DESC, hs.nguoi_dung_id ASC`,
@@ -90,11 +92,11 @@ phanCongRouter.patch(
       }
 
       const tho = await client.query(
-        `SELECT 1 FROM ho_so_tho
-         WHERE nguoi_dung_id = $1
-           AND nghe_id = $2
-           AND khu_vuc_id = $3
-           AND trang_thai_duyet = 'DA_DUYET'
+        `SELECT 1 FROM ho_so_tho hs
+         WHERE hs.nguoi_dung_id = $1
+           AND EXISTS (SELECT 1 FROM tho_nghe tn WHERE tn.ho_so_tho_id = hs.id AND tn.danh_muc_id = $2)
+           AND hs.khu_vuc_id = $3
+           AND hs.trang_thai_duyet = 'DA_DUYET'
          FOR SHARE`,
         [thoId, yeuCau.danh_muc_id, yeuCau.khu_vuc_id],
       );

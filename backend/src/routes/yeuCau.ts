@@ -3,6 +3,7 @@ import { Router } from "express";
 import { pool, giaoDich } from "../db.js";
 import { loi } from "../loi.js";
 import { canDangNhap, chiCho } from "../middleware/xacThuc.js";
+import { SQL_BANG_CAP, SQL_NGHE } from "./hoSoTho.js";
 
 export const yeuCauRouter = Router();
 
@@ -425,6 +426,9 @@ yeuCauRouter.get(
          tho_id,
          dich_vu_id,
          hang_muc,
+         loai,
+         don_vi,
+         ghi_chu,
          so_luong,
          don_gia,
          thanh_tien,
@@ -437,8 +441,21 @@ yeuCauRouter.get(
       [id],
     );
 
+    // Hồ sơ công khai của thợ được gán: nghề, kinh nghiệm, giới thiệu, bằng cấp.
+    // KHÔNG có giấy tờ tùy thân (giay_to_url) — chỉ quản trị xem ở /ho-so-tho.
+    let hoSoTho = null;
+    if (yeuCau.tho_id) {
+      const { rows: [hs] } = await pool.query(
+        `SELECT ${SQL_NGHE} AS nghe, hs.kinh_nghiem_nam, hs.gioi_thieu, ${SQL_BANG_CAP} AS bang_cap
+         FROM ho_so_tho hs WHERE hs.nguoi_dung_id = $1`,
+        [yeuCau.tho_id],
+      );
+      hoSoTho = hs ?? null;
+    }
+
     res.json({
       ...yeuCau,
+      ho_so_tho: hoSoTho,
       bao_gia: baoGia.rows,
     });
   },

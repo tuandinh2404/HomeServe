@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { giaoDich, pool } from "../db.js";
 import { loi } from "../loi.js";
 import { canDangNhap, taoToken, type VaiTro } from "../middleware/xacThuc.js";
+import { docNgheIds, kiemTraNghe, luuNghe } from "./hoSoTho.js";
 
 // /auth/dang-ky, /auth/dang-ky-tho, /auth/dang-nhap, /auth/toi
 // Phụ trách: Tuấn. Chi tiết đường dẫn, dữ liệu, mã lỗi: xem api.md.
@@ -87,9 +88,10 @@ function laIdHopLe(giaTri: unknown): giaTri is number {
 
 // POST /auth/dang-ky-tho — công khai. Thợ TỰ đăng ký: tạo tài khoản THO + hồ sơ CHO_DUYET.
 // Gửi: { "email", "mat_khau", "ho_ten", "sdt",
-//        "nghe_id", "khu_vuc_id", "kinh_nghiem_nam", "chung_chi_url"?, "giay_to_url"? }
+//        "nghe_ids": [1, 3], "khu_vuc_id", "kinh_nghiem_nam", "chung_chi_url"?, "giay_to_url"? }
+//   (thợ đa năng chọn nhiều nghề; app cũ gửi "nghe_id": 1 vẫn nhận)
 //   → 201 { "id", "email", "ho_ten", "vai_tro": "THO",
-//           "ho_so": { "id", "nghe_id", "khu_vuc_id", "kinh_nghiem_nam", "trang_thai_duyet": "CHO_DUYET" } }
+//           "ho_so": { "id", "nghe_id", "nghe_ids", "khu_vuc_id", "kinh_nghiem_nam", "trang_thai_duyet": "CHO_DUYET" } }
 // Thợ đăng nhập được ngay, nhưng CHƯA được giao việc cho tới khi quản trị duyệt
 // (tìm thợ phù hợp chỉ lấy hồ sơ DA_DUYET). App gọi /auth/dang-nhap sau khi đăng ký xong.
 authRouter.post("/auth/dang-ky-tho", async (req, res) => {
@@ -99,7 +101,7 @@ authRouter.post("/auth/dang-ky-tho", async (req, res) => {
   if (!sdt) throw loi.saiDuLieu("Nhập số điện thoại", "sdt");
   if (!SDT_HOP_LE.test(sdt)) throw loi.saiDuLieu("Số điện thoại gồm 10–11 số, bắt đầu bằng 0", "sdt");
 
-  if (!laIdHopLe(b.nghe_id)) throw loi.saiDuLieu("Chọn nghề", "nghe_id");
+  const ngheIds = docNgheIds(b);
   if (!laIdHopLe(b.khu_vuc_id)) throw loi.saiDuLieu("Chọn khu vực", "khu_vuc_id");
 
   // Không gửi thì coi như 0 năm
@@ -111,12 +113,11 @@ authRouter.post("/auth/dang-ky-tho", async (req, res) => {
   const giayTo = docUrlTuyChon(b.giay_to_url, "giay_to_url");
 
   // Nghề / khu vực phải có thật. Kiểm tra trước để báo đúng ô, thay vì để CSDL báo lỗi khóa ngoại chung chung.
+  await kiemTraNghe(ngheIds);
   const { rows: coThat } = await pool.query(
-    `SELECT EXISTS (SELECT 1 FROM danh_muc_dv WHERE id = $1) AS co_nghe,
-            EXISTS (SELECT 1 FROM khu_vuc     WHERE id = $2) AS co_khu_vuc`,
-    [b.nghe_id, b.khu_vuc_id],
+    "SELECT EXISTS (SELECT 1 FROM khu_vuc WHERE id = $1) AS co_khu_vuc",
+    [b.khu_vuc_id],
   );
-  if (!coThat[0].co_nghe) throw loi.saiDuLieu("Nghề đã chọn không có", "nghe_id");
   if (!coThat[0].co_khu_vuc) throw loi.saiDuLieu("Khu vực đã chọn không có", "khu_vuc_id");
 
   const hash = await bcrypt.hash(matKhau, VONG_BAM);
@@ -134,8 +135,10 @@ authRouter.post("/auth/dang-ky-tho", async (req, res) => {
         `INSERT INTO ho_so_tho (nguoi_dung_id, nghe_id, khu_vuc_id, kinh_nghiem_nam, chung_chi_url, giay_to_url)
          VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING id, nghe_id, khu_vuc_id, kinh_nghiem_nam, trang_thai_duyet`,
-        [nd[0].id, b.nghe_id, b.khu_vuc_id, kinhNghiem, chungChi, giayTo],
+        [nd[0].id, ngheIds[0], b.khu_vuc_id, kinhNghiem, chungChi, giayTo],
       );
+      await luuNghe(client, hs[0].id, ngheIds);
+      hs[0].nghe_ids = ngheIds;
       return { ...nd[0], ho_so: hs[0] };
     });
     res.status(201).json(ketQua);

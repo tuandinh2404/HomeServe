@@ -14,13 +14,28 @@ function soNguyenDuong(chuoi: unknown): number | null {
   return so > 0 && so <= 2147483647 ? so : null;
 }
 
+// Ảnh dịch vụ: link https (lấy từ POST /tai-len), hoặc null / bỏ trống = không có ảnh riêng.
+function docAnhUrl(giaTri: unknown): string | null {
+  if (giaTri === undefined || giaTri === null || giaTri === "") return null;
+  if (typeof giaTri !== "string") throw loi.saiDuLieu("Link ảnh phải là chuỗi", "anh_url");
+  let url: URL;
+  try {
+    url = new URL(giaTri.trim());
+  } catch {
+    throw loi.saiDuLieu("Link ảnh không hợp lệ", "anh_url");
+  }
+  if (url.protocol !== "https:") throw loi.saiDuLieu("Link ảnh phải bắt đầu bằng https://", "anh_url");
+  return url.href;
+}
+
 // GET /dich-vu?danhMucId=1 — công khai. Không truyền danhMucId thì trả tất cả.
-// Trả: [ { "id", "danh_muc_id", "ten", "gia_san", "gia_tran", "don_vi" }, ... ]
+// Trả: [ { "id", "danh_muc_id", "ten", "gia_san", "gia_tran", "don_vi", "anh_url" }, ... ]
+// anh_url = ảnh riêng quản trị tải lên; null thì app dùng ảnh có sẵn của danh mục.
 dichVuRouter.get("/dich-vu", async (req, res) => {
   const thamSo = req.query.danhMucId;
   if (thamSo === undefined) {
     const { rows } = await pool.query(
-      "SELECT id, danh_muc_id, ten, gia_san, gia_tran, don_vi FROM dich_vu ORDER BY danh_muc_id, id",
+      "SELECT id, danh_muc_id, ten, gia_san, gia_tran, don_vi, anh_url FROM dich_vu ORDER BY danh_muc_id, id",
     );
     res.json(rows);
     return;
@@ -29,20 +44,20 @@ dichVuRouter.get("/dich-vu", async (req, res) => {
   if (danhMucId === null) throw loi.saiDuLieu("danhMucId phải là số nguyên dương", "danhMucId");
 
   const { rows } = await pool.query(
-    "SELECT id, danh_muc_id, ten, gia_san, gia_tran, don_vi FROM dich_vu WHERE danh_muc_id = $1 ORDER BY id",
+    "SELECT id, danh_muc_id, ten, gia_san, gia_tran, don_vi, anh_url FROM dich_vu WHERE danh_muc_id = $1 ORDER BY id",
     [danhMucId],
   );
   res.json(rows);
 });
 
 // GET /dich-vu/:id/bang-gia — công khai. Bảng giá tham chiếu của 1 dịch vụ.
-// Trả: { "id", "ten", "mo_ta", "gia_san", "gia_tran", "don_vi", "danh_muc": { "id", "ten" } }
+// Trả: { "id", "ten", "mo_ta", "gia_san", "gia_tran", "don_vi", "anh_url", "danh_muc": { "id", "ten" } }
 dichVuRouter.get("/dich-vu/:id/bang-gia", async (req, res) => {
   const id = soNguyenDuong(req.params.id);
   if (id === null) throw loi.khongTimThay("Không tìm thấy dịch vụ");
 
   const { rows } = await pool.query(
-    `SELECT dv.id, dv.ten, dv.mo_ta, dv.gia_san, dv.gia_tran, dv.don_vi,
+    `SELECT dv.id, dv.ten, dv.mo_ta, dv.gia_san, dv.gia_tran, dv.don_vi, dv.anh_url,
             json_build_object('id', dm.id, 'ten', dm.ten) AS danh_muc
        FROM dich_vu dv
        JOIN danh_muc_dv dm ON dm.id = dv.danh_muc_id
@@ -67,7 +82,9 @@ dichVuRouter.post(
       don_vi,
       gia_san,
       gia_tran,
+      anh_url,
     } = req.body ?? {};
+    const anhUrl = docAnhUrl(anh_url);
 
     if (
       !Number.isInteger(danh_muc_id) ||
@@ -143,10 +160,10 @@ dichVuRouter.post(
 
     const { rows } = await pool.query(
       `INSERT INTO dich_vu
-        (danh_muc_id, ten, mo_ta, don_vi, gia_san, gia_tran)
-       VALUES ($1, $2, $3, $4, $5, $6)
+        (danh_muc_id, ten, mo_ta, don_vi, gia_san, gia_tran, anh_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, danh_muc_id, ten, mo_ta,
-                 don_vi, gia_san, gia_tran`,
+                 don_vi, gia_san, gia_tran, anh_url`,
       [
         danh_muc_id,
         ten.trim(),
@@ -154,6 +171,7 @@ dichVuRouter.post(
         don_vi.trim(),
         gia_san,
         gia_tran,
+        anhUrl,
       ],
     );
 
@@ -187,6 +205,7 @@ dichVuRouter.patch(
       "don_vi",
       "gia_san",
       "gia_tran",
+      "anh_url",
     ];
 
     const cacCot = Object.keys(body);
@@ -246,6 +265,11 @@ dichVuRouter.patch(
       throw loi.saiDuLieu("Mô tả phải là chuỗi hoặc null", "mo_ta");
     }
 
+    // Ảnh: kiểm tra + chuẩn hóa link; gửi null thì xóa ảnh riêng.
+    if (Object.hasOwn(body, "anh_url")) {
+      body.anh_url = docAnhUrl(body.anh_url);
+    }
+
     // Tên cột chỉ lấy từ danh sách đã kiểm tra phía trên.
     // Giá trị người dùng luôn truyền qua $1, $2...
     const giaTri = cacCot.map((cot) =>
@@ -263,7 +287,7 @@ dichVuRouter.patch(
           SET ${cauSet}
         WHERE id = $${giaTri.length}
         RETURNING id, danh_muc_id, ten, mo_ta,
-                  don_vi, gia_san, gia_tran`,
+                  don_vi, gia_san, gia_tran, anh_url`,
       giaTri,
     );
 

@@ -99,7 +99,8 @@ backend/
 ├── sql/
 │   ├── schema.sql         13 bảng, chạy lại được từ đầu (DROP rồi CREATE)                ✅
 │   ├── seed.sql           [TÂM]  Dữ liệu mẫu. Đã có khu vực, danh mục, dịch vụ; Tâm bổ sung phần còn lại
-│   └── seed-tai-khoan.sql [Tuấn] Tài khoản thử mỗi vai trò, chạy lại được không xóa gì       ✅
+│   ├── seed-tai-khoan.sql [Tuấn] Tài khoản thử mỗi vai trò, chạy lại được không xóa gì       ✅
+│   └── nang-cap-2412.sql  [Tuấn] Thợ đa năng, bằng cấp, báo giá chi tiết, ảnh dịch vụ. Chỉ thêm, chạy lại được ✅
 ├── api.md                 Tài liệu API (nguồn chuẩn)
 ├── .env.example           Danh sách biến môi trường (không có giá trị thật)
 └── README.md
@@ -211,7 +212,8 @@ Trong `giaoDich` phải dùng **`client.query`**, **không** dùng `pool.query`.
 
   120 yêu cầu thì đừng gõ tay từng dòng: dùng `generate_series` + `random()` trong SQL để sinh hàng loạt. Thợ mẫu dùng chung mật khẩu băm như trong `seed-tai-khoan.sql` (mật khẩu `123456`).
 - `sql/seed-tai-khoan.sql`: tài khoản thử, **chạy lại nhiều lần được**, không xóa dữ liệu khác.
-- Chạy: Supabase → **SQL Editor** → dán nội dung file → **Run**. Thứ tự: `schema.sql` → `seed.sql` → `seed-tai-khoan.sql`. Chạy lại `schema.sql` là **xóa sạch**, phải chạy lại cả 2 file seed.
+- Chạy: Supabase → **SQL Editor** → dán nội dung file → **Run**. Thứ tự: `schema.sql` → `seed.sql` → `seed-tai-khoan.sql` → `nang-cap-2412.sql`. Chạy lại `schema.sql` là **xóa sạch**, phải chạy lại cả 3 file sau.
+- CSDL **đang chạy** (đã có dữ liệu thật): chỉ chạy `nang-cap-2412.sql`, **trước** khi deploy backend bản 24/12. File này chỉ thêm bảng / cột, không xóa gì.
 
 ### Tài khoản thử (mật khẩu đều là `123456`)
 
