@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/dinh_dang.dart';
+import '../../widgets/chung.dart';
 
 class ComplaintScreen extends StatefulWidget {
   final int requestId;
@@ -12,19 +14,26 @@ class ComplaintScreen extends StatefulWidget {
 class _ComplaintScreenState extends State<ComplaintScreen> {
   // Đúng 4 giá trị server chấp nhận ở cột khieu_nai.loai
   static const _loai = {
-    'GIA_VUOT_TRAN': 'Giá vượt trần',
-    'CHAT_LUONG': 'Chất lượng',
-    'THAI_DO': 'Thái độ',
-    'KHAC': 'Khác',
+    'GIA_VUOT_TRAN': 'Giá cao hơn giá trần',
+    'CHAT_LUONG': 'Sửa chưa tốt',
+    'THAI_DO': 'Thái độ thợ',
+    'KHAC': 'Chuyện khác',
   };
   String _chon = 'CHAT_LUONG';
   final _content = TextEditingController();
+  String? _loi;
   bool _submitting = false;
 
-  // Gửi POST /khieu-nai thật (trước đây chỉ chờ 1 giây, không lưu gì).
+  @override
+  void dispose() {
+    _content.dispose();
+    super.dispose();
+  }
+
+  // Gửi POST /khieu-nai thật
   Future<void> _submit() async {
-    if (_content.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nhập nội dung khiếu nại')));
+    if (_content.text.trim().length < 5) {
+      setState(() => _loi = 'Kể rõ hơn một chút (ít nhất 5 ký tự)');
       return;
     }
     setState(() => _submitting = true);
@@ -43,56 +52,53 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: AppTheme.bg,
-      appBar: AppBar(backgroundColor: AppTheme.bg, foregroundColor: AppTheme.text, elevation: 0, title: const Text('Gửi khiếu nại')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppTheme.danger.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppTheme.danger.withValues(alpha: 0.2))),
-              child: const Row(
-                children: [
-                  Icon(Icons.info_outline_rounded, color: AppTheme.danger, size: 18),
-                  SizedBox(width: 10),
-                  Expanded(child: Text('Khiếu nại sẽ được quản trị viên xem xét và phản hồi.', style: TextStyle(fontSize: 13, color: AppTheme.text2))),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _loai.entries
-                  .map((e) => ChoiceChip(
-                        label: Text(e.value),
-                        selected: _chon == e.key,
-                        onSelected: (_) => setState(() => _chon = e.key),
-                      ))
-                  .toList(),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _content,
-              maxLines: 6,
-              maxLength: 2000,
-              decoration: const InputDecoration(labelText: 'Nội dung khiếu nại', alignLabelWithHint: true),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
-              onPressed: _submitting ? null : _submit,
-              icon: const Icon(Icons.send_rounded),
-              label: _submitting
-                  ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.2))
-                  : const Text('Gửi khiếu nại'),
-            ),
-          ],
-        ),
+      appBar: AppBar(title: const Text('Gửi khiếu nại')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          Text('Đơn ${DinhDang.soPhieu(widget.requestId).toLowerCase()}', style: tt.bodyMedium?.copyWith(fontFeatures: AppTheme.soDeu)),
+          const SectionHeader('Vấn đề là gì', padding: EdgeInsets.fromLTRB(0, 16, 0, 10)),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final e in _loai.entries)
+                ChoiceChip(
+                  label: Text(e.value),
+                  selected: _chon == e.key,
+                  labelStyle: TextStyle(fontSize: 14, fontWeight: _chon == e.key ? FontWeight.w600 : FontWeight.w500, color: _chon == e.key ? Colors.white : AppTheme.text),
+                  side: BorderSide(color: _chon == e.key ? AppTheme.primary : AppTheme.border),
+                  onSelected: (_) => setState(() => _chon = e.key),
+                ),
+            ],
+          ),
+          const SectionHeader('Chuyện gì đã xảy ra', padding: EdgeInsets.fromLTRB(0, 22, 0, 10)),
+          TextField(
+            controller: _content,
+            maxLines: 6,
+            maxLength: 2000,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) {
+              if (_loi != null) setState(() => _loi = null);
+            },
+            decoration: InputDecoration(hintText: 'Kể ngắn gọn: thợ làm gì, sai ở đâu, bạn muốn xử lý thế nào', alignLabelWithHint: true, errorText: _loi),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.shield_outlined, size: 18, color: AppTheme.muted),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Quản trị xem xét và ghi quyết định cho khiếu nại này.', style: tt.bodyMedium)),
+            ],
+          ),
+        ],
       ),
+      bottomNavigationBar: BottomActionBar(children: [
+        NutChinh(label: 'Gửi khiếu nại', busy: _submitting, onPressed: _submit),
+      ]),
     );
   }
 }

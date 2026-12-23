@@ -57,6 +57,13 @@ class RequestProvider extends ChangeNotifier {
     }
   }
 
+  // Đăng xuất: bỏ đơn của tài khoản cũ để người đăng nhập sau không thấy
+  void xoa() {
+    requests = [];
+    error = null;
+    notifyListeners();
+  }
+
   Future<ServiceRequest> create({
     required int dichVuId,
     required int khuVucId,

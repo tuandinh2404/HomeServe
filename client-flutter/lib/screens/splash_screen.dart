@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
 import 'auth/login_screen.dart';
 import 'home/home_screen.dart';
 
+// Màn chờ lúc mở app: nền màu mực + logo hiện dần, trong lúc kiểm tra token đã lưu
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
   @override
@@ -12,8 +14,8 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
-  late final Animation<double> _fade = CurvedAnimation(parent: _c, curve: Curves.easeOut);
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))..forward();
+  late final Animation<double> _hien = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
 
   @override
   void initState() {
@@ -23,14 +25,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   Future<void> _bootstrap() async {
     final auth = context.read<AuthProvider>();
-    await auth.init();
-    await Future.delayed(const Duration(milliseconds: 600));
+    // Chờ đủ cả 2: kiểm tra token và tối thiểu 700ms để logo không nháy rồi mất
+    await Future.wait([auth.init(), Future.delayed(const Duration(milliseconds: 700))]);
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => auth.isLoggedIn ? const HomeScreen() : const LoginScreen(),
         transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
-        transitionDuration: const Duration(milliseconds: 400),
+        transitionDuration: const Duration(milliseconds: 250),
       ),
     );
   }
@@ -43,36 +45,23 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(gradient: AppTheme.headerGradient),
-        child: Center(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppTheme.primary,
+        body: Center(
           child: FadeTransition(
-            opacity: _fade,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-                  ),
-                  child: const Icon(Icons.home_repair_service_rounded, size: 52, color: Colors.white),
-                ),
-                const SizedBox(height: 20),
-                const Text('HomeServe', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
-                const SizedBox(height: 6),
-                Text('Dịch vụ sửa chữa tại nhà', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14)),
-                const SizedBox(height: 40),
-                SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(color: Colors.white.withValues(alpha: 0.9), strokeWidth: 2.5),
-                ),
-              ],
+            opacity: _hien,
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, 0.15), end: Offset.zero).animate(_hien),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const LogoHomeServe(trang: true),
+                  const SizedBox(height: 10),
+                  Text('Thợ sửa chữa tận nhà', style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15)),
+                ],
+              ),
             ),
           ),
         ),
