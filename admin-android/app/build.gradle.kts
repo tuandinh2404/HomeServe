@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.recyclerview)
     implementation(libs.mpandroidchart)
+    implementation(libs.glide)   // tải + cache ảnh từ link (ảnh dịch vụ, bằng cấp, giấy tờ)
 
 
     implementation(libs.appcompat)

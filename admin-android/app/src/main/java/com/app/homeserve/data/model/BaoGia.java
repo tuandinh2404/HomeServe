@@ -12,6 +12,9 @@ public class BaoGia {
     @SerializedName("yeu_cau_id") public int yeuCauId;
     @SerializedName("ten_dich_vu") public String tenDichVu;
     @SerializedName("hang_muc") public String hangMuc;
+    @SerializedName("loai") public String loai;        // VAT_TU / CONG_THO / PHI_KHAC
+    @SerializedName("don_vi") public String donVi;     // null = dùng đơn vị của dịch vụ
+    @SerializedName("ghi_chu") public String ghiChu;
     @SerializedName("so_luong") public long soLuong;
     @SerializedName("don_gia") public long donGia;
     @SerializedName("thanh_tien") public long thanhTien;

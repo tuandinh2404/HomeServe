@@ -23,7 +23,12 @@ public interface HoSoThoApi {
     @PATCH("ho-so-tho/{id}/duyet")
     Call<HoSoTho> duyet(@Path("id") int id, @Body Map<String, Object> body);
 
-    // Thợ gửi lại hồ sơ: { "nghe_id", "khu_vuc_id", "kinh_nghiem_nam" } → hồ sơ về CHO_DUYET
+    // Thợ xem hồ sơ của mình (nghề, bằng cấp, trạng thái duyệt...)
+    @GET("tho/ho-so")
+    Call<HoSoTho> layCuaToi();
+
+    // Thợ gửi lại hồ sơ: { "nghe_ids", "khu_vuc_id", "kinh_nghiem_nam", "gioi_thieu", "giay_to_url", "bang_cap" }
+    // → hồ sơ về CHO_DUYET
     @POST("tho/ho-so")
     Call<HoSoTho> guiHoSo(@Body Map<String, Object> body);
 }

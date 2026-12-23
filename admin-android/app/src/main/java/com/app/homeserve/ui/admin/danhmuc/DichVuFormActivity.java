@@ -3,14 +3,19 @@ package com.app.homeserve.ui.admin.danhmuc;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.AnhDanhMuc;
 import com.app.homeserve.common.LoiApiHelper;
+import com.app.homeserve.common.TaiAnh;
 import com.app.homeserve.common.TienTe;
 import com.app.homeserve.data.api.ApiClient;
 import com.app.homeserve.data.api.DanhMucApi;
@@ -25,27 +30,39 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Thêm / sửa 1 dịch vụ và bảng giá tham chiếu. Form kiểm tra đủ trước khi gửi
+// Thêm / sửa 1 dịch vụ, ảnh dịch vụ và bảng giá tham chiếu. Form kiểm tra đủ trước khi gửi
 // (yêu cầu của môn): tên, đơn vị bắt buộc; giá sàn > 0; giá trần ≥ giá sàn.
 // Lưu xong: setResult(RESULT_OK) để danh sách tải lại.
 public class DichVuFormActivity extends AppCompatActivity {
 
     private static final String EXTRA_DANH_MUC_ID = "danh_muc_id";
     private static final String EXTRA_DICH_VU = "dich_vu";
+    private static final String EXTRA_TEN_DANH_MUC = "ten_danh_muc";   // để chọn ảnh có sẵn của danh mục
+    private static final String TRANG_THAI_ANH = "anh_url";
     private static final long SO_NGUYEN_TOI_DA = 2147483647L;
 
-    public static Intent taoIntentThem(Context context, int danhMucId) {
-        return new Intent(context, DichVuFormActivity.class).putExtra(EXTRA_DANH_MUC_ID, danhMucId);
+    public static Intent taoIntentThem(Context context, int danhMucId, String tenDanhMuc) {
+        return new Intent(context, DichVuFormActivity.class).putExtra(EXTRA_DANH_MUC_ID, danhMucId)
+                .putExtra(EXTRA_TEN_DANH_MUC, tenDanhMuc);
     }
 
-    public static Intent taoIntentSua(Context context, DichVu dv) {
-        return new Intent(context, DichVuFormActivity.class).putExtra(EXTRA_DICH_VU, dv);
+    public static Intent taoIntentSua(Context context, DichVu dv, String tenDanhMuc) {
+        return new Intent(context, DichVuFormActivity.class).putExtra(EXTRA_DICH_VU, dv)
+                .putExtra(EXTRA_TEN_DANH_MUC, tenDanhMuc);
     }
+
+    // Phải tạo lúc khai báo (xem TaiAnh)
+    private final TaiAnh taiAnh = new TaiAnh(this, () -> this);
 
     private DichVu dangSua;   // null = thêm mới
     private int danhMucId;
+    private String tenDanhMuc;
+    private String anhUrl;    // ảnh riêng; null = dùng ảnh có sẵn của danh mục
     private TextInputLayout tilTen, tilDonVi, tilGiaSan, tilGiaTran, tilMoTa;
-    private Button btnLuu;
+    private ImageView ivAnh;
+    private TextView tvAnhGhiChu;
+    private View dangTai;
+    private Button btnLuu, btnChonAnh, btnBoAnh;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +81,12 @@ public class DichVuFormActivity extends AppCompatActivity {
         tilGiaTran = findViewById(R.id.til_gia_tran);
         tilMoTa = findViewById(R.id.til_mo_ta);
         btnLuu = findViewById(R.id.btn_luu);
+        ivAnh = findViewById(R.id.iv_anh);
+        tvAnhGhiChu = findViewById(R.id.tv_anh_ghi_chu);
+        dangTai = findViewById(R.id.dang_tai);
+        btnChonAnh = findViewById(R.id.btn_chon_anh);
+        btnBoAnh = findViewById(R.id.btn_bo_anh);
+        tenDanhMuc = getIntent().getStringExtra(EXTRA_TEN_DANH_MUC);
 
         if (dangSua != null && savedInstanceState == null) {
             datChu(tilTen, dangSua.ten);
@@ -72,7 +95,42 @@ public class DichVuFormActivity extends AppCompatActivity {
             datChu(tilGiaTran, String.valueOf(dangSua.giaTran));
             datChu(tilMoTa, dangSua.moTa);
         }
+        // Xoay màn hình: giữ ảnh vừa chọn (ô chữ tự giữ, ảnh thì phải tự lưu)
+        anhUrl = savedInstanceState != null ? savedInstanceState.getString(TRANG_THAI_ANH)
+                : dangSua != null ? dangSua.anhUrl : null;
+        hienAnh();
+
+        btnChonAnh.setOnClickListener(v -> taiAnh.chon(() -> !isFinishing(),
+                () -> { dangTai.setVisibility(View.VISIBLE); btnLuu.setEnabled(false); btnChonAnh.setEnabled(false); },
+                url -> {
+                    dangTai.setVisibility(View.GONE);
+                    btnLuu.setEnabled(true);
+                    btnChonAnh.setEnabled(true);
+                    anhUrl = url;
+                    hienAnh();
+                },
+                loi -> {
+                    dangTai.setVisibility(View.GONE);
+                    btnLuu.setEnabled(true);
+                    btnChonAnh.setEnabled(true);
+                    Toast.makeText(this, loi, Toast.LENGTH_LONG).show();
+                }));
+        btnBoAnh.setOnClickListener(v -> { anhUrl = null; hienAnh(); });
         btnLuu.setOnClickListener(v -> luu());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(TRANG_THAI_ANH, anhUrl);
+    }
+
+    private void hienAnh() {
+        AnhDanhMuc.hien(ivAnh, anhUrl, tenDanhMuc);
+        boolean coAnhRieng = anhUrl != null;
+        tvAnhGhiChu.setText(coAnhRieng ? R.string.dv_anh_rieng : R.string.dv_anh_danh_muc);
+        btnChonAnh.setText(coAnhRieng ? R.string.th_doi_anh : R.string.th_chon_anh);
+        btnBoAnh.setVisibility(coAnhRieng ? View.VISIBLE : View.GONE);
     }
 
     private void luu() {
@@ -97,6 +155,8 @@ public class DichVuFormActivity extends AppCompatActivity {
         body.put("gia_san", giaSan);
         body.put("gia_tran", giaTran);
         body.put("mo_ta", moTa.isEmpty() ? null : moTa);
+        // Gson bỏ qua null → gửi "" để server hiểu là bỏ ảnh riêng (server đổi "" thành null)
+        body.put("anh_url", anhUrl != null ? anhUrl : "");
         DanhMucApi api = ApiClient.get(this).create(DanhMucApi.class);
         Call<DichVu> call;
         if (dangSua == null) {

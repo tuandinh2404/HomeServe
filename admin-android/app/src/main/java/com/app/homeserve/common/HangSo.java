@@ -45,6 +45,12 @@ public final class HangSo {
         public static final String DA_XU_LY = "DA_XU_LY";
     }
 
+    // bao_gia_chi_tiet.loai — nhóm dòng trên phiếu báo giá, hiện theo đúng thứ tự này
+    public static final String[] LOAI_DONG = {"VAT_TU", "CONG_THO", "PHI_KHAC"};
+
+    // bang_cap_tho.loai
+    public static final String[] LOAI_BANG_CAP = {"BANG_CAP", "CHUNG_CHI", "GIAY_PHEP"};
+
     // Đổi mã sang chữ tiếng Việt để hiện lên màn hình (chip trạng thái, ...).
     // Server thêm mã mới mà ở đây chưa có thì trả nguyên mã, để dễ nhận ra còn thiếu.
     public static String tenHienThi(String ma) {
@@ -70,6 +76,14 @@ public final class HangSo {
             case "CHAT_LUONG": return "Chất lượng";
             case "THAI_DO": return "Thái độ";
             case "KHAC": return "Khác";
+            // bao_gia_chi_tiet.loai
+            case "VAT_TU": return "Vật tư";
+            case "CONG_THO": return "Công thợ";
+            case "PHI_KHAC": return "Phí khác";
+            // bang_cap_tho.loai
+            case "BANG_CAP": return "Bằng cấp";
+            case "CHUNG_CHI": return "Chứng chỉ";
+            case "GIAY_PHEP": return "Giấy phép";
             default: return ma;
         }
     }

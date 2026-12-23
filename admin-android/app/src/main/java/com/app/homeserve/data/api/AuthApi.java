@@ -19,7 +19,7 @@ public interface AuthApi {
     Call<KetQuaDangNhap> dangNhap(@Body YeuCauDangNhap body);
 
     // Thợ tự đăng ký: tạo tài khoản THO + hồ sơ CHO_DUYET (1 transaction trên server).
-    // { email, mat_khau, ho_ten, sdt, nghe_id, khu_vuc_id, kinh_nghiem_nam }
+    // { email, mat_khau, ho_ten, sdt, nghe_ids: [..], khu_vuc_id, kinh_nghiem_nam }
     @POST("auth/dang-ky-tho")
     Call<Void> dangKyTho(@Body Map<String, Object> body);
 
