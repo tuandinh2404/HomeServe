@@ -111,3 +111,17 @@ IconData iconDanhMuc(String ten) {
   if (s.contains('khóa') || s.contains('cửa')) return Icons.vpn_key_outlined;
   return Icons.handyman_outlined;
 }
+
+// Ảnh minh họa có sẵn của danh mục (assets/danh_muc), cùng thứ tự so khớp với iconDanhMuc.
+// Danh mục mới không khớp → null (nơi gọi hiện icon thay ảnh).
+String? anhDanhMuc(String? ten) {
+  final s = (ten ?? '').toLowerCase();
+  if (s.isEmpty) return null;
+  if (s.contains('điện')) return 'assets/danh_muc/dm_dien.jpg';
+  if (s.contains('nước')) return 'assets/danh_muc/dm_nuoc.jpg';
+  if (s.contains('giặt') || s.contains('gia dụng')) return 'assets/danh_muc/dm_may_giat.jpg';
+  if (s.contains('lạnh') || s.contains('điều hòa')) return 'assets/danh_muc/dm_may_lanh.jpg';
+  if (s.contains('sơn') || s.contains('thấm')) return 'assets/danh_muc/dm_son.jpg';
+  if (s.contains('khóa') || s.contains('cửa')) return 'assets/danh_muc/dm_khoa_cua.jpg';
+  return null;
+}

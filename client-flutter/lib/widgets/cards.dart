@@ -5,12 +5,13 @@ import '../theme/app_theme.dart';
 import '../utils/dinh_dang.dart';
 import 'phieu.dart';
 
-// Một dòng dịch vụ trong danh sách: tên + khoảng giá. Đặt trong NhomDong.
+// Một dòng dịch vụ trong danh sách: ảnh nhỏ + tên + khoảng giá. Đặt trong NhomDong.
 class ServiceRow extends StatelessWidget {
   final Service service;
   final VoidCallback? onTap;
   final String? phu; // dòng phụ (vd tên danh mục khi đang tìm kiếm)
-  const ServiceRow({super.key, required this.service, this.onTap, this.phu});
+  final String? tenDanhMuc; // để chọn ảnh có sẵn khi dịch vụ chưa có ảnh riêng
+  const ServiceRow({super.key, required this.service, this.onTap, this.phu, this.tenDanhMuc});
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +19,11 @@ class ServiceRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
         child: Row(
           children: [
+            AnhDichVu(anhUrl: s.anhUrl, tenDanhMuc: tenDanhMuc ?? s.danhMucTen, width: 52, height: 52),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,32 +56,82 @@ class ServiceRow extends StatelessWidget {
   }
 }
 
-// Ô danh mục trên trang chủ: biểu tượng + tên + số dịch vụ
+// Ảnh của 1 dịch vụ / danh mục:
+//   ảnh riêng (anhUrl, quản trị tải lên) → lỗi hoặc chưa có thì ảnh có sẵn của danh mục → không khớp danh mục thì icon.
+// Biết chiều cao thì giải mã ảnh đúng cỡ (cacheHeight), không giữ nguyên ảnh lớn trong bộ nhớ cho 1 ô nhỏ.
+class AnhDichVu extends StatelessWidget {
+  final String? anhUrl;
+  final String? tenDanhMuc;
+  final double? width;
+  final double? height;
+  final double radius;
+  const AnhDichVu({super.key, this.anhUrl, this.tenDanhMuc, this.width, this.height, this.radius = 10});
+
+  @override
+  Widget build(BuildContext context) {
+    final cao = height != null ? (height! * MediaQuery.devicePixelRatioOf(context)).round() : null;
+    Widget coSan() {
+      final a = anhDanhMuc(tenDanhMuc);
+      if (a == null) {
+        return Container(
+          color: AppTheme.surfaceAlt,
+          alignment: Alignment.center,
+          child: Icon(iconDanhMuc(tenDanhMuc ?? ''), color: AppTheme.muted, size: 24),
+        );
+      }
+      return Image.asset(a, fit: BoxFit.cover, cacheHeight: cao);
+    }
+
+    final url = anhUrl ?? '';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: url.isEmpty
+            ? coSan()
+            : Image.network(url, fit: BoxFit.cover, cacheHeight: cao, errorBuilder: (_, __, ___) => coSan()),
+      ),
+    );
+  }
+}
+
+// Ô danh mục trên trang chủ: ảnh của danh mục ở trên, tên + số dịch vụ ở dưới
 class CategoryTile extends StatelessWidget {
   final ServiceCategory category;
   final VoidCallback? onTap;
   const CategoryTile({super.key, required this.category, this.onTap});
 
+  // Chiều cao phần ảnh; home_screen cộng số này vào chiều cao ô lưới
+  static const caoAnh = 74.0;
+
   @override
   Widget build(BuildContext context) {
+    final bo = BorderRadius.circular(AppTheme.radius);
     return Material(
       color: AppTheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius), side: const BorderSide(color: AppTheme.border)),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: bo, side: const BorderSide(color: AppTheme.border)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(iconDanhMuc(category.ten), color: AppTheme.primary, size: 26),
-              const Spacer(),
-              Text(category.ten, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.text, height: 1.25)),
-              const SizedBox(height: 2),
-              Text('${category.soDichVu} dịch vụ', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12)),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnhDichVu(tenDanhMuc: category.ten, height: caoAnh, radius: 0),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(category.ten, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.text, height: 1.25)),
+                    const Spacer(),
+                    Text('${category.soDichVu} dịch vụ', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

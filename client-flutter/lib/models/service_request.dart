@@ -26,6 +26,46 @@ class WorkerSummary {
       );
 }
 
+// 1 bằng cấp / chứng chỉ / giấy phép của thợ
+class BangCap {
+  final String loai; // BANG_CAP / CHUNG_CHI / GIAY_PHEP
+  final String ten;
+  final String? noiCap;
+  final int? namCap;
+  final String? anhUrl;
+  BangCap({required this.loai, required this.ten, this.noiCap, this.namCap, this.anhUrl});
+
+  static const tenLoai = {'BANG_CAP': 'Bằng cấp', 'CHUNG_CHI': 'Chứng chỉ', 'GIAY_PHEP': 'Giấy phép'};
+
+  // "Chứng chỉ · Trung tâm dạy nghề · 2021" (ô trống thì bỏ)
+  String get dongPhu => [tenLoai[loai] ?? loai, if ((noiCap ?? '').isNotEmpty) noiCap!, if (namCap != null) '$namCap'].join(' · ');
+
+  factory BangCap.fromJson(Map<String, dynamic> j) => BangCap(
+        loai: (j['loai'] as String?) ?? 'CHUNG_CHI',
+        ten: (j['ten'] as String?) ?? '',
+        noiCap: j['noi_cap'] as String?,
+        namCap: (j['nam_cap'] as num?)?.toInt(),
+        anhUrl: j['anh_url'] as String?,
+      );
+}
+
+// Hồ sơ nghề của thợ mà KHÁCH của đơn được xem (GET /yeu-cau/:id → ho_so_tho).
+// Server không gửi giấy tờ tùy thân cho khách.
+class HoSoThoKhach {
+  final List<String> nghe; // thợ đa năng: nhiều nghề
+  final int kinhNghiemNam;
+  final String? gioiThieu;
+  final List<BangCap> bangCap;
+  HoSoThoKhach({this.nghe = const [], this.kinhNghiemNam = 0, this.gioiThieu, this.bangCap = const []});
+
+  factory HoSoThoKhach.fromJson(Map<String, dynamic> j) => HoSoThoKhach(
+        nghe: (j['nghe'] as List? ?? const []).whereType<Map>().map((n) => '${n['ten'] ?? ''}').where((t) => t.isNotEmpty).toList(),
+        kinhNghiemNam: (j['kinh_nghiem_nam'] as num?)?.toInt() ?? 0,
+        gioiThieu: j['gioi_thieu'] as String?,
+        bangCap: (j['bang_cap'] as List? ?? const []).whereType<Map<String, dynamic>>().map(BangCap.fromJson).toList(),
+      );
+}
+
 class ServiceRequest {
   final int id;
   final int khachId;
@@ -46,6 +86,8 @@ class ServiceRequest {
   final DateTime? createdAt;
   // Báo giá từng hạng mục của thợ (chỉ có trong GET /yeu-cau/:id; danh sách đơn thì rỗng)
   final List<QuoteLine> baoGia;
+  // Hồ sơ nghề của thợ (chỉ có trong GET /yeu-cau/:id khi đơn đã có thợ)
+  final HoSoThoKhach? hoSoTho;
 
   // Tổng tiền khách phải trả = tổng thành tiền các dòng báo giá
   int get tongBaoGia => baoGia.fold(0, (s, b) => s + b.thanhTien);
@@ -69,6 +111,7 @@ class ServiceRequest {
     this.thoiGianDuKienToi,
     this.createdAt,
     this.baoGia = const [],
+    this.hoSoTho,
   });
 
   factory ServiceRequest.fromJson(Map<String, dynamic> j) {
@@ -121,6 +164,7 @@ class ServiceRequest {
       baoGia: (j['bao_gia'] as List? ?? const [])
           .map((b) => QuoteLine.fromJson(b as Map<String, dynamic>))
           .toList(),
+      hoSoTho: j['ho_so_tho'] is Map<String, dynamic> ? HoSoThoKhach.fromJson(j['ho_so_tho'] as Map<String, dynamic>) : null,
     );
   }
 
