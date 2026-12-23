@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
 import com.app.homeserve.common.GoiApi;
+import com.app.homeserve.common.Phieu;
 import com.app.homeserve.common.HangSo;
 import com.app.homeserve.common.NgayVN;
 import com.app.homeserve.common.StateView;
@@ -51,7 +52,7 @@ public class KhieuNaiFragment extends Fragment {
         stateView.setOnThuLai(this::taiDanhSach);
 
         adapter = new TheAdapter<>(kn -> new TheAdapter.Dong(
-                "Đơn #" + kn.yeuCauId + " · " + kn.tenDichVu,
+                Phieu.so(kn.yeuCauId) + " · " + kn.tenDichVu,
                 HangSo.tenHienThi(kn.loai),
                 kn.noiDung,
                 "Khách " + kn.tenKhach + (kn.tenTho != null ? " · Thợ " + kn.tenTho : "") + " · " + NgayVN.hien(kn.taoLuc),

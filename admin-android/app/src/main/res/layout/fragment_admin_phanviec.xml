@@ -10,8 +10,8 @@
         android:id="@+id/recyclerViewYeuCau"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F5F5F5"
         android:clipToPadding="false"
-        android:padding="8dp" />
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp" />
 
 </com.app.homeserve.common.StateView>

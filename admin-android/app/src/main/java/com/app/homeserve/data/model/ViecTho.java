@@ -51,8 +51,14 @@ public class ViecTho {
 
     // Chữ hiện trên thẻ. Chưa nhận / đã từ chối → theo lượt giao; đã nhận hoặc khách hủy → theo đơn.
     public String trangThaiHienThi() {
+        if (choToiTraLoi()) return "Chờ bạn trả lời";
+        return HangSo.tenHienThi(maTrangThai());
+    }
+
+    // Mã trạng thái dùng cho chữ + màu nhãn (Phieu.nhan) và con dấu (Phieu.conDau)
+    public String maTrangThai() {
         boolean theoDon = HangSo.TrangThaiPhanCong.DA_NHAN.equals(trangThaiPhanCong)
                 || HangSo.TrangThaiYeuCau.HUY.equals(trangThaiYeuCau);
-        return HangSo.tenHienThi(theoDon ? trangThaiYeuCau : trangThaiPhanCong);
+        return theoDon ? trangThaiYeuCau : trangThaiPhanCong;
     }
 }

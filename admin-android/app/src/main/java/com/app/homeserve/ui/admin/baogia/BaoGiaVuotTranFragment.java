@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
 import com.app.homeserve.common.GoiApi;
+import com.app.homeserve.common.Phieu;
 import com.app.homeserve.common.NgayVN;
 import com.app.homeserve.common.StateView;
 import com.app.homeserve.common.TheAdapter;
@@ -38,7 +39,7 @@ public class BaoGiaVuotTranFragment extends Fragment {
         stateView = view.findViewById(R.id.state_view);
         stateView.setOnThuLai(this::taiDanhSach);
         adapter = new TheAdapter<>(bg -> new TheAdapter.Dong(
-                "Đơn #" + bg.yeuCauId + " · " + bg.tenDichVu,
+                Phieu.so(bg.yeuCauId) + " · " + bg.tenDichVu,
                 chenhLech(bg),
                 bg.hangMuc + ": " + bg.soLuong + " × " + TienTe.hien(bg.donGia) + " = " + TienTe.hien(bg.thanhTien),
                 "Giá trần " + TienTe.hien(bg.giaTran) + " · " + NgayVN.hien(bg.taoLuc),

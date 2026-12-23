@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment;
 
 import com.app.homeserve.R;
 import com.app.homeserve.common.DieuHuong;
+import com.app.homeserve.common.XacNhanDialog;
 import com.app.homeserve.data.TokenStore;
 import com.app.homeserve.ui.admin.baocao.BaoCaoFragment;
 import com.app.homeserve.ui.admin.danhmuc.DanhMucFragment;
@@ -23,12 +24,14 @@ public class AdminMainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_main);
 
-        // Dải trên cùng: tên người đăng nhập + nút Đăng xuất
+        // Đầu trang: tên người đăng nhập + nút Đăng xuất (hỏi lại trước khi thoát)
         ((TextView) findViewById(R.id.ten_dang_nhap)).setText(TokenStore.get(this).layHoTen());
-        findViewById(R.id.nut_dang_xuat).setOnClickListener(v -> DieuHuong.dangXuat(this));
+        findViewById(R.id.nut_dang_xuat).setOnClickListener(v ->
+                XacNhanDialog.hoi(this, "Đăng xuất?", null, "Đăng xuất", () -> DieuHuong.dangXuat(this)));
 
         BottomNavigationView thanhTab = findViewById(R.id.thanh_tab);
         thanhTab.setOnItemSelectedListener(item -> {
+            ((TextView) findViewById(R.id.tieu_de_tab)).setText(item.getTitle());   // đầu trang = tên tab
             moTab(item.getItemId());
             return true;   // true = cho phép tab được chọn (tô đậm)
         });

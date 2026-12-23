@@ -84,24 +84,26 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/th_nghe"
+                android:layout_marginBottom="6dp"
                 android:textAppearance="?attr/textAppearanceLabelLarge" />
 
             <Spinner
                 android:id="@+id/sp_nghe"
                 android:layout_width="match_parent"
-                android:layout_height="48dp" />
+                android:layout_height="56dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/th_khu_vuc"
+                android:layout_marginBottom="6dp"
                 android:textAppearance="?attr/textAppearanceLabelLarge" />
 
             <Spinner
                 android:id="@+id/sp_khu_vuc"
                 android:layout_width="match_parent"
-                android:layout_height="48dp" />
+                android:layout_height="56dp" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/til_kinh_nghiem"

@@ -1,49 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- Một việc của thợ, dạng "phiếu sửa chữa" (cùng khung với item_yeu_cau.xml):
+     trên: số phiếu + nhãn trạng thái, mô tả của khách
+     ─ ─ ─ đường xé ─ ─ ─
+     dưới: giờ hẹn, địa chỉ; đơn xong / hủy thì có con dấu bên phải. Dữ liệu: ViecThoAdapter. -->
+<com.app.homeserve.common.ThePhieu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="2dp">
+    android:layout_marginBottom="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="14dp">
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvTenDichVu"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tên dịch vụ"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
 
-        <TextView
-            android:id="@+id/tvTrangThai"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Trạng thái"
-            android:textSize="13sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvDiaChi"
+                <TextView
+                    android:id="@+id/tvSoPhieu"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Số 000124" />
+
+                <TextView
+                    android:id="@+id/tvTrangThai"
+                    style="@style/Widget.HS.NhanTrangThai"
+                    tools:text="Đang làm" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTenDichVu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                tools:text="Chập điện ở nhà bếp" />
+        </LinearLayout>
+
+        <com.app.homeserve.common.DuongXe
+            android:id="@+id/duong_xe"
+            android:layout_width="match_parent"
+            android:layout_height="14dp" />
+
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Địa chỉ"
-            android:textSize="14sp" />
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="14dp">
 
-        <TextView
-            android:id="@+id/tvThoiGian"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Thời gian mong muốn"
-            android:textSize="13sp" />
+            <!-- chừa chỗ bên phải cho con dấu -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="64dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvThoiGian"
+                    style="@style/Widget.HS.DongPhieu"
+                    android:drawableStart="@drawable/ic_lich"
+                    android:fontFeatureSettings="tnum"
+                    tools:text="Hẹn 13:22 · T2, 21/12" />
+
+                <TextView
+                    android:id="@+id/tvDiaChi"
+                    style="@style/Widget.HS.DongPhieu"
+                    android:layout_marginTop="8dp"
+                    android:drawableStart="@drawable/ic_vi_tri"
+                    tools:text="101 Hai Bà Trưng, Quận 1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvConDau"
+                style="@style/Widget.HS.ConDau"
+                android:layout_gravity="end|center_vertical"
+                android:visibility="gone"
+                tools:text="HOÀN TẤT"
+                tools:visibility="visible" />
+        </FrameLayout>
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.app.homeserve.common.ThePhieu>

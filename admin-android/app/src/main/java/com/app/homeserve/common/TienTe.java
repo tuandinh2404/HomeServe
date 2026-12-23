@@ -10,7 +10,8 @@ import java.text.DecimalFormatSymbols;
 public final class TienTe {
 
     // Ký hiệu tiền đặt sau số. Muốn đổi thành "₫" hay "VND" thì sửa ở đây.
-    private static final String KY_HIEU = " đ";
+    // \u00A0 = dấu cách không ngắt dòng: "1.100.000" và "đ" luôn nằm cùng một dòng.
+    private static final String KY_HIEU = "\u00A0đ";
 
     // Tự đặt dấu "." ngăn hàng nghìn, không phụ thuộc ngôn ngữ của điện thoại
     // (máy để tiếng Anh vẫn hiện 150.000 chứ không thành 150,000).
@@ -41,7 +42,7 @@ public final class TienTe {
     // Trả null nếu rỗng, không phải số, hoặc quá lớn → form tự báo lỗi ô đó.
     public static Long doc(String chuoi) {
         if (chuoi == null) return null;
-        String chiSo = chuoi.replaceAll("[.,\\s]", "").replace("đ", "").replace("₫", "");
+        String chiSo = chuoi.replaceAll("[.,\\s\\u00A0]", "").replace("đ", "").replace("₫", "");
         if (chiSo.isEmpty() || !chiSo.matches("\\d{1,12}")) return null;
         return Long.parseLong(chiSo);
     }

@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name">homeserve-android</string>
+    <string name="app_name">HomeServe Admin</string>
+    <string name="thuong_hieu">HomeServe</string>
 
     <!-- Tên các tab dưới đáy -->
     <string name="tab_phan_viec">Phân việc</string>
@@ -19,8 +20,8 @@
     <string name="thu_lai">Thử lại</string>
 
     <!-- Màn hình đăng nhập -->
-    <string name="login_title">HomeServe Admin</string>
-    <string name="login_subtitle">Đăng nhập để quản lý hệ thống</string>
+    <string name="login_title">Đăng nhập</string>
+    <string name="login_subtitle">Dành cho quản trị viên và thợ HomeServe.</string>
     <string name="hint_email">Email</string>
     <string name="hint_password">Mật khẩu</string>
     <string name="btn_login">Đăng nhập</string>

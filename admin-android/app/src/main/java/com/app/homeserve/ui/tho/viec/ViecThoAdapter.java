@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
 import com.app.homeserve.common.NgayVN;
+import com.app.homeserve.common.Phieu;
 import com.app.homeserve.data.model.ViecTho;
 
 import java.util.ArrayList;
@@ -47,13 +48,13 @@ public class ViecThoAdapter extends RecyclerView.Adapter<ViecThoAdapter.ViecView
     @Override
     public void onBindViewHolder(@NonNull ViecViewHolder holder, int position) {
         ViecTho item = danhSach.get(position);
-        // /tho/toi/viec không trả tên dịch vụ, nên tiêu đề là mã đơn + mô tả của khách
-        String tieuDe = "Đơn #" + item.yeuCauId;
-        if (item.moTa != null && !item.moTa.isEmpty()) tieuDe += " · " + item.moTa;
-        holder.tvTenDichVu.setText(tieuDe);
-        holder.tvTrangThai.setText(item.trangThaiHienThi());
+        // /tho/toi/viec không trả tên dịch vụ, nên tiêu đề là mô tả của khách
+        holder.tvSoPhieu.setText(Phieu.so(item.yeuCauId));
+        holder.tvTenDichVu.setText(item.moTa != null && !item.moTa.isEmpty() ? item.moTa : "Đơn " + Phieu.so(item.yeuCauId));
+        Phieu.nhan(holder.tvTrangThai, item.trangThaiHienThi(), item.maTrangThai());
+        Phieu.conDau(holder.tvConDau, item.trangThaiYeuCau);
         holder.tvDiaChi.setText(item.diaChi != null ? item.diaChi : "");
-        holder.tvThoiGian.setText("Khách muốn: " + NgayVN.hien(item.thoiGianMongMuon));
+        holder.tvThoiGian.setText("Hẹn " + NgayVN.gio(item.thoiGianMongMuon));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -68,11 +69,13 @@ public class ViecThoAdapter extends RecyclerView.Adapter<ViecThoAdapter.ViecView
     }
 
     static class ViecViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTenDichVu, tvTrangThai, tvDiaChi, tvThoiGian;
+        TextView tvSoPhieu, tvTenDichVu, tvTrangThai, tvDiaChi, tvThoiGian, tvConDau;
 
         ViecViewHolder(@NonNull View itemView) {
             super(itemView);
+            tvSoPhieu = itemView.findViewById(R.id.tvSoPhieu);
             tvTenDichVu = itemView.findViewById(R.id.tvTenDichVu);
+            tvConDau = itemView.findViewById(R.id.tvConDau);
             tvTrangThai = itemView.findViewById(R.id.tvTrangThai);
             tvDiaChi = itemView.findViewById(R.id.tvDiaChi);
             tvThoiGian = itemView.findViewById(R.id.tvThoiGian);

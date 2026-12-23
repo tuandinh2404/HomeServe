@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chế độ tối: cùng tên với values/colors.xml. Điện thoại bật Giao diện tối thì Android tự lấy file này. -->
+<resources>
+    <color name="hs_chinh">#B4C5F5</color>
+    <color name="hs_tren_chinh">#0E2257</color>
+    <color name="hs_chinh_nhat">#2A3F78</color>
+    <color name="hs_tren_chinh_nhat">#DCE4FA</color>
+
+    <color name="hs_phu">#BFC6D8</color>
+    <color name="hs_phu_nhat">#2F3647</color>
+    <color name="hs_tren_phu_nhat">#DCE2F0</color>
+
+    <color name="hs_vang">#F0BE6E</color>
+    <color name="hs_vang_nhat">#4A3200</color>
+    <color name="hs_tren_vang_nhat">#FFDFB0</color>
+
+    <color name="hs_xanh">#7FD3A0</color>
+    <color name="hs_xanh_nhat">#133823</color>
+
+    <color name="hs_do">#FFB4AB</color>
+    <color name="hs_do_nhat">#5C1A14</color>
+    <color name="hs_tren_do_nhat">#FFDAD5</color>
+
+    <color name="hs_nen">#10131A</color>
+    <color name="hs_the">#1A1F28</color>
+    <color name="hs_o_dam">#2A303C</color>
+    <color name="hs_chu">#E3E6EE</color>
+    <color name="hs_chu_phu">#B7BDCB</color>
+    <color name="hs_vien_ro">#8890A0</color>
+    <color name="hs_vien">#343A47</color>
+    <color name="hs_nen_dao">#E3E6EE</color>
+    <color name="hs_chinh_dao">#23408E</color>
+</resources>
