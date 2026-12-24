@@ -3,6 +3,7 @@ import '../../models/service.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/dinh_dang.dart';
+import '../../widgets/cards.dart';
 import '../../widgets/chung.dart';
 import '../requests/create_request_screen.dart';
 
@@ -42,6 +43,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
+              // Ảnh lớn của dịch vụ (ảnh riêng, hoặc ảnh có sẵn của danh mục)
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: AnhDichVu(anhUrl: s.anhUrl, tenDanhMuc: s.danhMucTen, radius: AppTheme.radius),
+              ),
+              const SizedBox(height: 16),
               Text(s.ten, style: tt.headlineMedium),
               const SizedBox(height: 6),
               Row(

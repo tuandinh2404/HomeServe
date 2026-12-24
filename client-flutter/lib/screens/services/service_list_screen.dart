@@ -90,7 +90,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
   }
 
   Widget _body(ServiceProvider sp, List<Service> list, Map<int, String> tenDanhMuc) {
-    if (sp.services.isEmpty && sp.loading) return const SkeletonList(count: 5, height: 64);
+    if (sp.services.isEmpty && sp.loading) return const SkeletonList(count: 5, height: 72);
     if (sp.services.isEmpty && sp.error != null) return ErrorState(onRetry: sp.loadServices);
     if (list.isEmpty) {
       return EmptyState(
@@ -107,6 +107,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
             for (final s in list)
               ServiceRow(
                 service: s,
+                tenDanhMuc: tenDanhMuc[s.danhMucId],
                 // Đang xem "Tất cả" thì ghi thêm danh mục để biết dịch vụ thuộc nghề nào
                 phu: _danhMucId == null && tenDanhMuc[s.danhMucId] != null ? '${tenDanhMuc[s.danhMucId]} · tính theo ${s.donVi}' : null,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ServiceDetailScreen(serviceId: s.id))),

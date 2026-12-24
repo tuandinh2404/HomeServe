@@ -125,12 +125,12 @@ class _HomeTab extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
-                  // Cao theo cỡ chữ máy: tên 2 dòng (Máy giặt - Tủ lạnh) vẫn vừa khi người dùng phóng to chữ
+                  // Cao = ảnh + phần chữ theo cỡ chữ máy: tên 2 dòng (Máy giặt - Tủ lạnh) vẫn vừa khi phóng to chữ
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    mainAxisExtent: 62 + MediaQuery.textScalerOf(context).scale(54),
+                    mainAxisExtent: CategoryTile.caoAnh + 18 + MediaQuery.textScalerOf(context).scale(54),
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (_, i) {
@@ -161,6 +161,7 @@ class _HomeTab extends StatelessWidget {
                       for (final s in sp.services.take(5))
                         ServiceRow(
                           service: s,
+                          tenDanhMuc: sp.categories.where((c) => c.id == s.danhMucId).firstOrNull?.ten,
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ServiceDetailScreen(serviceId: s.id))),
                         ),
                     ],

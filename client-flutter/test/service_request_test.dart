@@ -48,5 +48,35 @@ void main() {
     expect(r.baoGia.length, 2);
     expect(r.baoGia[1].vuotTran, isTrue);
     expect(r.tongBaoGia, 800000);
+    expect(r.baoGia[0].loai, 'CONG_THO'); // dòng cũ không có loai → Công thợ
+  });
+
+  // Chép từ server ở máy 23/12 (đơn #124): hồ sơ thợ đa nghề + dòng báo giá có loại/đơn vị/ghi chú.
+  test('đọc hồ sơ thợ và dòng báo giá chi tiết', () {
+    final r = ServiceRequest.fromJson({
+      'id': 124,
+      'trang_thai': 'DANG_LAM',
+      'ho_so_tho': {
+        'nghe': [{'id': 1, 'ten': 'Điện'}, {'id': 3, 'ten': 'Máy lạnh'}],
+        'kinh_nghiem_nam': 5,
+        'gioi_thieu': 'Thợ điện dân dụng',
+        'bang_cap': [
+          {'id': 1, 'loai': 'BANG_CAP', 'ten': 'Trung cấp Điện công nghiệp', 'noi_cap': 'Trường trung cấp nghề', 'nam_cap': 2017, 'anh_url': null},
+          {'id': 2, 'loai': 'CHUNG_CHI', 'ten': 'Chứng chỉ an toàn điện', 'noi_cap': null, 'nam_cap': null, 'anh_url': null},
+        ],
+      },
+      'bao_gia': [
+        {'id': 1, 'loai': 'VAT_TU', 'hang_muc': 'Aptomat 32A', 'so_luong': 1, 'don_vi': 'cái', 'don_gia': 180000, 'thanh_tien': 180000, 'ghi_chu': 'Hàng Panasonic', 'vuot_tran': false, 'da_xem_xet': false},
+      ],
+    });
+    final hs = r.hoSoTho!;
+    expect(hs.nghe, ['Điện', 'Máy lạnh']);
+    expect(hs.kinhNghiemNam, 5);
+    expect(hs.bangCap[0].dongPhu, 'Bằng cấp · Trường trung cấp nghề · 2017');
+    expect(hs.bangCap[1].dongPhu, 'Chứng chỉ'); // ô trống thì bỏ
+    expect(r.baoGia[0].loai, 'VAT_TU');
+    expect(r.baoGia[0].donVi, 'cái');
+    expect(r.baoGia[0].ghiChu, 'Hàng Panasonic');
+    expect(ServiceRequest.fromJson({'id': 1, 'trang_thai': 'CHO_XU_LY'}).hoSoTho, isNull);
   });
 }

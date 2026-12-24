@@ -19,6 +19,8 @@ class Service {
   final int giaTran;
   final String donVi;
   final String? danhMucTen;
+  // Ảnh riêng quản trị tải lên; null thì app dùng ảnh có sẵn của danh mục
+  final String? anhUrl;
 
   Service({
     required this.id,
@@ -29,6 +31,7 @@ class Service {
     required this.giaTran,
     required this.donVi,
     this.danhMucTen,
+    this.anhUrl,
   });
 
   factory Service.fromJson(Map<String, dynamic> j) => Service(
@@ -40,5 +43,6 @@ class Service {
         giaTran: (j['gia_tran'] ?? j['giaTran'] ?? 0) as int,
         donVi: j['don_vi'] ?? j['donVi'] ?? '',
         danhMucTen: (j['danh_muc'] is Map) ? j['danh_muc']['ten'] : j['danhMucTen'],
+        anhUrl: j['anh_url'] ?? j['anhUrl'],
       );
 }

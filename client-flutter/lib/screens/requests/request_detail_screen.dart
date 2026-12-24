@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../models/quote.dart';
 import '../../models/service_request.dart';
 import '../../providers/data_providers.dart';
 import '../../services/api_service.dart';
@@ -201,36 +202,145 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
         ],
       ));
     }
-    return _khung(Row(
+    final hs = r.hoSoTho;
+    return _khung(Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InitialsAvatar(name: w.hoTen, url: w.anhDaiDien, size: 52),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(w.hoTen, style: tt.titleMedium),
-              const SizedBox(height: 3),
-              Row(
+        Row(
+          children: [
+            InitialsAvatar(name: w.hoTen, url: w.anhDaiDien, size: 52),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.star_rounded, size: 17, color: AppTheme.star),
-                  const SizedBox(width: 3),
-                  Text(w.diemTb.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.text)),
-                  Text('  ·  ${w.soViecDaLam} việc đã làm', style: tt.bodyMedium?.copyWith(fontSize: 14)),
+                  Text(w.hoTen, style: tt.titleMedium),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded, size: 17, color: AppTheme.star),
+                      const SizedBox(width: 3),
+                      Text(w.diemTb.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.text)),
+                      Flexible(
+                        child: Text(
+                          ['', '${w.soViecDaLam} việc đã làm', if (hs != null && hs.kinhNghiemNam > 0) '${hs.kinhNghiemNam} năm nghề'].join('  ·  '),
+                          style: tt.bodyMedium?.copyWith(fontSize: 14),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (r.thoiGianDuKienToi != null && TrangThaiDon.dangChay(r.trangThai)) ...[
+                    const SizedBox(height: 3),
+                    Text('Dự kiến tới ${DinhDang.gioIso(r.thoiGianDuKienToi)}', style: tt.bodyMedium?.copyWith(fontSize: 14, color: AppTheme.primary, fontWeight: FontWeight.w500)),
+                  ],
                 ],
               ),
-              if (r.thoiGianDuKienToi != null && TrangThaiDon.dangChay(r.trangThai)) ...[
-                const SizedBox(height: 3),
-                Text('Dự kiến tới ${DinhDang.gioIso(r.thoiGianDuKienToi)}', style: tt.bodyMedium?.copyWith(fontSize: 14, color: AppTheme.primary, fontWeight: FontWeight.w500)),
-              ],
-            ],
-          ),
+            ),
+          ],
         ),
+        if (hs != null) ..._hoSoTho(hs, tt),
       ],
     ));
   }
 
-  // Báo giá: mỗi hạng mục một dòng, số tiền thẳng cột; dòng vượt trần ghi rõ quản trị đã xem hay chưa
+  // Hồ sơ nghề: các nghề (thợ đa năng), lời giới thiệu, bằng cấp / chứng chỉ (bấm để xem ảnh)
+  List<Widget> _hoSoTho(HoSoThoKhach hs, TextTheme tt) => [
+        if (hs.nghe.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final n in hs.nghe)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: AppTheme.surfaceAlt, borderRadius: BorderRadius.circular(8)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(iconDanhMuc(n), size: 15, color: AppTheme.text2),
+                      const SizedBox(width: 5),
+                      Text(n, style: const TextStyle(fontSize: 13, color: AppTheme.text2, fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+        if ((hs.gioiThieu ?? '').isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(hs.gioiThieu!, style: tt.bodyMedium?.copyWith(color: AppTheme.text, height: 1.45)),
+        ],
+        if (hs.bangCap.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text('Bằng cấp, chứng chỉ', style: tt.labelLarge?.copyWith(color: AppTheme.muted)),
+          const SizedBox(height: 4),
+          for (final bc in hs.bangCap) _bangCap(bc, tt),
+        ],
+      ];
+
+  Widget _bangCap(BangCap bc, TextTheme tt) {
+    final coAnh = (bc.anhUrl ?? '').isNotEmpty;
+    return InkWell(
+      onTap: coAnh ? () => _xemAnh(bc.anhUrl!) : null,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: coAnh
+                    ? Image.network(bc.anhUrl!, fit: BoxFit.cover, cacheHeight: (44 * MediaQuery.devicePixelRatioOf(context)).round(),
+                        errorBuilder: (_, __, ___) => _oBangCap())
+                    : _oBangCap(),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(bc.ten, style: const TextStyle(fontSize: 14.5, color: AppTheme.text, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 1),
+                  Text(bc.dongPhu, style: tt.bodySmall),
+                ],
+              ),
+            ),
+            if (coAnh) const Icon(Icons.zoom_in_rounded, size: 20, color: AppTheme.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _oBangCap() => Container(
+        color: AppTheme.surfaceAlt,
+        alignment: Alignment.center,
+        child: const Icon(Icons.workspace_premium_outlined, size: 22, color: AppTheme.muted),
+      );
+
+  // Xem ảnh bằng cấp to, nền tối; chụm 2 ngón để phóng to, chạm để đóng
+  void _xemAnh(String url) => showDialog<void>(
+        context: context,
+        barrierColor: Colors.black87,
+        builder: (ctx) => GestureDetector(
+          onTap: () => Navigator.of(ctx).pop(),
+          child: InteractiveViewer(
+            child: Center(
+              child: Image.network(url, fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white70, size: 48)),
+            ),
+          ),
+        ),
+      );
+
+  // Phiếu báo giá: chia nhóm Vật tư / Công thợ / Phí khác (mỗi nhóm có tổng riêng), số tiền thẳng cột;
+  // dòng có đơn vị + ghi chú của thợ; dòng vượt trần ghi rõ quản trị đã xem hay chưa
   Widget _baoGia(ServiceRequest r, TextTheme tt) {
     if (r.baoGia.isEmpty) {
       return _khung(Text('Thợ chưa gửi báo giá. Báo giá sẽ hiện ở đây trước khi bạn thanh toán.', style: tt.bodyMedium));
@@ -240,9 +350,44 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
       Column(
         children: [
-          for (final b in r.baoGia)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+          for (final nhom in loaiDongBaoGia.entries)
+            if (r.baoGia.any((b) => b.loai == nhom.key)) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 2),
+                child: Row(
+                  children: [
+                    Text(nhom.value.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: 0.6, fontWeight: FontWeight.w600, color: AppTheme.muted)),
+                    const Spacer(),
+                    Text(
+                      DinhDang.tien(r.baoGia.where((b) => b.loai == nhom.key).fold(0, (s, b) => s + b.thanhTien)),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.muted, fontFeatures: soDeu),
+                    ),
+                  ],
+                ),
+              ),
+              for (final b in r.baoGia.where((b) => b.loai == nhom.key)) _dongBaoGia(b, tt),
+            ],
+          // Dòng có loại lạ (dữ liệu sau này) vẫn hiện, không bị mất tiền khỏi phiếu
+          for (final b in r.baoGia.where((b) => !loaiDongBaoGia.containsKey(b.loai))) _dongBaoGia(b, tt),
+          const SizedBox(height: 4),
+          const DuongXe(nen: AppTheme.surface),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text('Tổng cộng', style: tt.titleMedium),
+              const Spacer(),
+              Text(DinhDang.tien(r.tongBaoGia), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.text, fontFeatures: soDeu)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dongBaoGia(QuoteLine b, TextTheme tt) {
+    final soDeu = AppTheme.soDeu;
+    return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -252,7 +397,12 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                       children: [
                         Text(b.hangMuc, style: const TextStyle(fontSize: 15, color: AppTheme.text, fontWeight: FontWeight.w500)),
                         const SizedBox(height: 2),
-                        Text('${b.soLuong} × ${DinhDang.tien(b.donGia)}', style: tt.bodySmall?.copyWith(fontFeatures: soDeu)),
+                        Text('${b.soLuong}${(b.donVi ?? '').isNotEmpty ? ' ${b.donVi}' : ''} × ${DinhDang.tien(b.donGia)}',
+                            style: tt.bodySmall?.copyWith(fontFeatures: soDeu)),
+                        if ((b.ghiChu ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(b.ghiChu!, style: tt.bodySmall?.copyWith(color: AppTheme.text2)),
+                        ],
                         if (b.vuotTran) ...[
                           const SizedBox(height: 6),
                           Container(
@@ -272,19 +422,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFeatures: soDeu, color: b.vuotTran ? AppTheme.danger : AppTheme.text)),
                 ],
               ),
-            ),
-          const DuongXe(nen: AppTheme.surface),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Text('Tổng cộng', style: tt.titleMedium),
-              const Spacer(),
-              Text(DinhDang.tien(r.tongBaoGia), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.text, fontFeatures: soDeu)),
-            ],
-          ),
-        ],
-      ),
-    );
+            );
   }
 
   // Nút dưới đáy theo trạng thái: chờ/đã nhận → hủy; đang làm → thanh toán; xong → đánh giá. Khiếu nại là nút phụ.
