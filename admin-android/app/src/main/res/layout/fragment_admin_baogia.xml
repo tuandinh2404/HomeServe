@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Duyệt → Báo giá: các dòng báo giá vượt giá trần chưa xem xét. Bấm 1 dòng để đánh dấu đã xem xét. -->
-<com.app.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.ctrlcctrlv.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/state_view"
     android:layout_width="match_parent"
@@ -14,4 +14,4 @@
         android:padding="12dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-</com.app.homeserve.common.StateView>
+</com.ctrlcctrlv.homeserve.common.StateView>

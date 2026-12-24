@@ -3,10 +3,10 @@ plugins {
 }
 
 android {
-    namespace = "com.app.homeserve"
+    namespace = "com.ctrlcctrlv.homeserve"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.app.homeserve"
+        applicationId = "com.ctrlcctrlv.homeserve"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -21,6 +21,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Ký bản release bằng khóa debug để cài được APK lên máy thật (giống mẫu Flutter).
+            // Muốn đưa lên Google Play thì phải tạo keystore riêng.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

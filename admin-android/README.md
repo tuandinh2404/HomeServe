@@ -216,7 +216,7 @@ Tên hàm cụ thể xem trong code khung. Bảng dưới cho biết **file nào
 **Layout:** bọc RecyclerView bằng `StateView`. StateView tự thêm vòng xoay, câu thông báo và nút Thử lại đè lên trên.
 
 ```xml
-<com.app.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.ctrlcctrlv.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/state_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -226,7 +226,7 @@ Tên hàm cụ thể xem trong code khung. Bảng dưới cho biết **file nào
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-</com.app.homeserve.common.StateView>
+</com.ctrlcctrlv.homeserve.common.StateView>
 ```
 
 **Fragment:**

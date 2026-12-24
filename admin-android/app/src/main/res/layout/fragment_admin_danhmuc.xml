@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.app.homeserve.common.StateView
+    <com.ctrlcctrlv.homeserve.common.StateView
         android:id="@+id/state_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -22,7 +22,7 @@
             android:paddingEnd="16dp"
             android:paddingBottom="96dp" />
 
-    </com.app.homeserve.common.StateView>
+    </com.ctrlcctrlv.homeserve.common.StateView>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/btn_them_danh_muc"
