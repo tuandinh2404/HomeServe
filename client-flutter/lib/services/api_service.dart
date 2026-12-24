@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/khu_vuc.dart';
@@ -293,6 +294,8 @@ class ApiService {
   }
 
   static ApiException _apiException(http.Response res) {
+    // Mọi lỗi API đều đi qua đây: ghi 1 dòng log với TAG nhóm để dò lỗi (xem bằng flutter logs / DevTools)
+    developer.log('${res.request?.method} ${res.request?.url.path} -> ${res.statusCode}: ${res.body}', name: AppConstants.logTag);
     try {
       final j = jsonDecode(res.body);
       if (j is Map<String, dynamic>) {
