@@ -3,6 +3,7 @@ package com.app.homeserve.common;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -41,14 +42,21 @@ public class TheAdapter<T> extends RecyclerView.Adapter<TheAdapter.The> {
 
     public interface CachHien<T> { Dong hien(T item); }
     public interface KhiBam<T> { void bam(T item); }
+    public interface HienAnh<T> { void hien(ImageView iv, T item); }
 
     private final List<T> danhSach = new ArrayList<>();
     private final CachHien<T> cachHien;
     private final KhiBam<T> khiBam;
+    private HienAnh<T> hienAnh;   // null = thẻ không có ảnh (mặc định)
 
     public TheAdapter(CachHien<T> cachHien, KhiBam<T> khiBam) {
         this.cachHien = cachHien;
         this.khiBam = khiBam;
+    }
+
+    // Bật ảnh nhỏ bên trái thẻ, vd: adapter.datAnh((iv, dv) -> AnhDanhMuc.hien(iv, dv.anhUrl, tenDanhMuc));
+    public void datAnh(HienAnh<T> hienAnh) {
+        this.hienAnh = hienAnh;
     }
 
     public void setData(List<T> moi) {
@@ -72,6 +80,8 @@ public class TheAdapter<T> extends RecyclerView.Adapter<TheAdapter.The> {
         dat(h.tvDong2, d.dong2);
         dat(h.tvDong3, d.dong3);
         h.tvNhan.setTextColor(d.nhanDo ? h.mauDo : h.mauThuong);
+        h.ivAnh.setVisibility(hienAnh != null ? View.VISIBLE : View.GONE);
+        if (hienAnh != null) hienAnh.hien(h.ivAnh, item);
         h.itemView.setOnClickListener(v -> khiBam.bam(item));
     }
 
@@ -88,10 +98,12 @@ public class TheAdapter<T> extends RecyclerView.Adapter<TheAdapter.The> {
 
     static class The extends RecyclerView.ViewHolder {
         final TextView tvTieuDe, tvNhan, tvDong2, tvDong3;
+        final ImageView ivAnh;
         final int mauDo, mauThuong;
 
         The(@NonNull View v) {
             super(v);
+            ivAnh = v.findViewById(R.id.iv_anh);
             tvTieuDe = v.findViewById(R.id.tv_tieu_de);
             tvNhan = v.findViewById(R.id.tv_nhan);
             tvDong2 = v.findViewById(R.id.tv_dong_2);

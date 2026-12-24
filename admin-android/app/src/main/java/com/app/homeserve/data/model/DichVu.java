@@ -14,4 +14,5 @@ public class DichVu implements Serializable {
     @SerializedName("gia_san") public long giaSan;
     @SerializedName("gia_tran") public long giaTran;
     @SerializedName("don_vi") public String donVi;
+    @SerializedName("anh_url") public String anhUrl;   // null = dùng ảnh có sẵn của danh mục
 }

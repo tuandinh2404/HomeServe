@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.AnhDanhMuc;
 import com.app.homeserve.common.GoiApi;
 import com.app.homeserve.common.StateView;
 import com.app.homeserve.common.TheAdapter;
@@ -65,9 +66,12 @@ public class DichVuListActivity extends AppCompatActivity {
                 dv.moTa,
                 null),
                 this::moDichVu);
+        String tenDanhMuc = getIntent().getStringExtra(EXTRA_TEN);
+        // Ảnh riêng quản trị đã tải lên; chưa có thì ảnh có sẵn của danh mục
+        adapter.datAnh((iv, dv) -> AnhDanhMuc.hien(iv, dv.anhUrl, tenDanhMuc));
         ((RecyclerView) findViewById(R.id.rv_danh_sach)).setAdapter(adapter);
         findViewById(R.id.btn_them).setOnClickListener(v ->
-                moForm.launch(DichVuFormActivity.taoIntentThem(this, danhMucId)));
+                moForm.launch(DichVuFormActivity.taoIntentThem(this, danhMucId, tenDanhMuc)));
 
         taiDanhSach();
     }
@@ -82,7 +86,7 @@ public class DichVuListActivity extends AppCompatActivity {
                 .setTitle(dv.ten)
                 .setItems(new String[]{"Sửa", "Xóa"}, (d, i) -> {
                     if (i == 0) {
-                        moForm.launch(DichVuFormActivity.taoIntentSua(this, dv));
+                        moForm.launch(DichVuFormActivity.taoIntentSua(this, dv, getIntent().getStringExtra(EXTRA_TEN)));
                     } else {
                         XacNhanDialog.hoiXoa(this, "dịch vụ " + dv.ten, () ->
                                 GoiApi.guiLenh(this, () -> !isFinishing(), api.xoaDichVu(dv.id),

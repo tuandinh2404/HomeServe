@@ -4,12 +4,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
+import com.app.homeserve.common.AnhDanhMuc;
 import com.app.homeserve.data.model.DanhMuc;
 
 import java.util.ArrayList;
@@ -47,6 +49,7 @@ public class DanhMucAdapter extends RecyclerView.Adapter<DanhMucAdapter.DanhMucV
         DanhMuc item = items.get(position);
         holder.tvTen.setText(item.getTen());
         holder.tvSoDichVu.setText(item.getSoDichVu() + " dịch vụ");
+        AnhDanhMuc.hien(holder.ivAnh, null, item.getTen());   // danh mục chưa có ảnh riêng → ảnh có sẵn theo tên
         holder.btnSua.setOnClickListener(v -> listener.onSua(item));
         holder.btnXoa.setOnClickListener(v -> listener.onXoa(item));
         holder.itemView.setOnClickListener(v -> listener.onMo(item));
@@ -60,9 +63,11 @@ public class DanhMucAdapter extends RecyclerView.Adapter<DanhMucAdapter.DanhMucV
     static class DanhMucViewHolder extends RecyclerView.ViewHolder {
         TextView tvTen, tvSoDichVu;
         Button btnSua, btnXoa;
+        ImageView ivAnh;
 
         DanhMucViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivAnh = itemView.findViewById(R.id.ivAnh);
             tvTen = itemView.findViewById(R.id.tvTenDanhMuc);
             tvSoDichVu = itemView.findViewById(R.id.tvSoDichVu);
             btnSua = itemView.findViewById(R.id.btnSua);

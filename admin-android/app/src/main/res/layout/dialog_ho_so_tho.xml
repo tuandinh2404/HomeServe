@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hộp xem hồ sơ thợ của quản trị (Duyệt → Hồ sơ thợ): thông tin, bằng cấp, giấy tờ tùy thân.
+     Các dòng "nhãn – giá trị" thêm bằng code vào ds_thong_tin. Bấm ảnh để xem to. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/ds_thong_tin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/th_bang_cap"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <LinearLayout
+            android:id="@+id/ds_bang_cap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/tv_bang_cap_rong"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hs_chua_gui"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/th_giay_to"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iv_giay_to"
+            android:layout_width="176dp"
+            android:layout_height="112dp"
+            android:background="?attr/colorSurfaceVariant"
+            android:contentDescription="@string/th_giay_to"
+            android:scaleType="center"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.HS.Bo14" />
+
+        <TextView
+            android:id="@+id/tv_giay_to_rong"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hs_chua_gui"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

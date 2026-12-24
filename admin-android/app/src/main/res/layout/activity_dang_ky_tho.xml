@@ -87,10 +87,10 @@
                 android:layout_marginBottom="6dp"
                 android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-            <Spinner
-                android:id="@+id/sp_nghe"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/nhom_nghe"
                 android:layout_width="match_parent"
-                android:layout_height="56dp" />
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:layout_width="wrap_content"

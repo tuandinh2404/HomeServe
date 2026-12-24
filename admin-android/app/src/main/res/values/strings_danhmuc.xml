@@ -8,4 +8,8 @@
     <string name="dv_gia_tran">Giá trần (đ)</string>
     <string name="dv_mo_ta">Mô tả (không bắt buộc)</string>
     <string name="dv_luu">Lưu</string>
+    <string name="dv_anh">Ảnh dịch vụ</string>
+    <string name="dv_anh_danh_muc">Đang dùng ảnh có sẵn của danh mục</string>
+    <string name="dv_anh_rieng">Ảnh riêng của dịch vụ</string>
+    <string name="dv_bo_anh">Bỏ ảnh riêng</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.app.homeserve.R;
 import com.app.homeserve.common.GoiApi;
+import com.app.homeserve.common.HangSo;
 import com.app.homeserve.common.Phieu;
 import com.app.homeserve.common.NgayVN;
 import com.app.homeserve.common.StateView;
@@ -19,6 +20,7 @@ import com.app.homeserve.common.XacNhanDialog;
 import com.app.homeserve.data.api.ApiClient;
 import com.app.homeserve.data.api.BaoGiaApi;
 import com.app.homeserve.data.model.BaoGia;
+import com.app.homeserve.ui.tho.baogia.TaoBaoGiaActivity;
 
 // Duyệt → Báo giá (điểm nhấn ① của đề). Server tự đánh dấu dòng có đơn giá > giá trần;
 // màn này liệt kê các dòng đó (chưa xem xét), hiện thợ đưa bao nhiêu so với giá trần.
@@ -41,7 +43,9 @@ public class BaoGiaVuotTranFragment extends Fragment {
         adapter = new TheAdapter<>(bg -> new TheAdapter.Dong(
                 Phieu.so(bg.yeuCauId) + " · " + bg.tenDichVu,
                 chenhLech(bg),
-                bg.hangMuc + ": " + bg.soLuong + " × " + TienTe.hien(bg.donGia) + " = " + TienTe.hien(bg.thanhTien),
+                HangSo.tenHienThi(bg.loai != null ? bg.loai : "CONG_THO") + " · " + bg.hangMuc + ": "
+                        + TaoBaoGiaActivity.dongSoLuong(bg) + " = " + TienTe.hien(bg.thanhTien)
+                        + (bg.ghiChu != null && !bg.ghiChu.isEmpty() ? "\nGhi chú: " + bg.ghiChu : ""),
                 "Giá trần " + TienTe.hien(bg.giaTran) + " · " + NgayVN.hien(bg.taoLuc),
                 true),
                 this::xemXet);

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thợ báo giá 1 đơn đang làm: giá tham chiếu, các dòng đã gửi + tổng, form thêm 1 dòng. -->
+<!-- Thợ báo giá 1 đơn đang làm.
+     Trên: dịch vụ + giá tham chiếu. Giữa: phiếu báo giá, các dòng chia nhóm Vật tư / Công thợ / Phí khác
+     (thêm bằng code), mỗi nhóm có tổng riêng, cuối phiếu là tổng cộng.
+     Dưới cùng: nút "Thêm dòng" ghim ở đáy, chỉ hiện khi đơn đang làm. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -28,7 +31,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="16dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="24dp">
 
                 <TextView
                     android:id="@+id/tv_dich_vu"
@@ -40,98 +45,89 @@
                     android:id="@+id/tv_gia_tham_chieu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="2dp"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="@string/bg_da_gui"
-                    android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-                <!-- Các dòng đã gửi, thêm bằng code -->
-                <LinearLayout
-                    android:id="@+id/ds_dong"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-
-                <TextView
-                    android:id="@+id/tv_tong"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="end"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:text="@string/bg_them_dong"
+                    android:layout_marginBottom="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/bg_phieu"
                     android:textAppearance="?attr/textAppearanceTitleSmall" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/til_hang_muc"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:hint="@string/bg_hang_muc">
+                    android:layout_height="wrap_content">
 
-                    <com.google.android.material.textfield.TextInputEditText
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textCapSentences"
-                        android:maxLength="200" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:orientation="vertical"
+                        android:paddingVertical="8dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/til_so_luong"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:hint="@string/bg_so_luong">
-
-                        <com.google.android.material.textfield.TextInputEditText
+                        <TextView
+                            android:id="@+id/tv_chua_co_dong"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="number"
-                            android:maxLength="6"
-                            android:text="1" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="16dp"
+                            android:text="@string/bg_chua_co_dong"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/til_don_gia"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="2"
-                        android:hint="@string/bg_don_gia">
-
-                        <com.google.android.material.textfield.TextInputEditText
+                        <!-- Các nhóm + các dòng, thêm bằng code -->
+                        <LinearLayout
+                            android:id="@+id/ds_dong"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="number"
-                            android:maxLength="10" />
-                    </com.google.android.material.textfield.TextInputLayout>
-                </LinearLayout>
+                            android:orientation="vertical" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_them"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/bg_nut_them" />
+                        <com.google.android.material.divider.MaterialDivider
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="16dp"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="4dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/bg_tong_cong"
+                                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                            <TextView
+                                android:id="@+id/tv_tong"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?attr/textAppearanceTitleLarge" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </com.app.homeserve.common.StateView>
+
+    <!-- Ghim ở đáy để luôn thấy, kể cả khi phiếu dài -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_them"
+        style="@style/Widget.Material3.Button.Icon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
+        android:text="@string/bg_nut_them_dong"
+        android:visibility="gone"
+        app:icon="@drawable/ic_them" />
 
 </LinearLayout>

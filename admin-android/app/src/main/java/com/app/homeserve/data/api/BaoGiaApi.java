@@ -7,6 +7,7 @@ import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
@@ -25,4 +26,11 @@ public interface BaoGiaApi {
     // Server tự so với giá trần và trả lại dòng đó kèm "vuot_tran".
     @POST("bao-gia-chi-tiet")
     Call<BaoGia> themDong(@Body Map<String, Object> body);
+
+    // Thợ sửa / xóa 1 dòng khi đơn đang làm và quản trị chưa xem xét dòng đó (409 nếu không)
+    @PATCH("bao-gia-chi-tiet/{id}")
+    Call<BaoGia> suaDong(@Path("id") int id, @Body Map<String, Object> body);
+
+    @DELETE("bao-gia-chi-tiet/{id}")
+    Call<Void> xoaDong(@Path("id") int id);
 }

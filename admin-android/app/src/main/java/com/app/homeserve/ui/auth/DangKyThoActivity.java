@@ -55,7 +55,7 @@ public class DangKyThoActivity extends AppCompatActivity {
         tilMatKhau = findViewById(R.id.til_mat_khau);
         tilKinhNghiem = findViewById(R.id.til_kinh_nghiem);
         btnGui = findViewById(R.id.btn_gui);
-        chon = new ChonNgheKhuVuc(this, findViewById(R.id.sp_nghe), findViewById(R.id.sp_khu_vuc),
+        chon = new ChonNgheKhuVuc(this, findViewById(R.id.nhom_nghe), findViewById(R.id.sp_khu_vuc),
                 loi -> Toast.makeText(this, loi, Toast.LENGTH_SHORT).show());
 
         btnGui.setOnClickListener(v -> gui());
@@ -79,8 +79,12 @@ public class DangKyThoActivity extends AppCompatActivity {
         if (matKhau.length() < MAT_KHAU_TOI_THIEU) { tilMatKhau.setError("Ít nhất " + MAT_KHAU_TOI_THIEU + " ký tự"); dung = false; }
         if (kinhNghiem > KINH_NGHIEM_TOI_DA) { tilKinhNghiem.setError("Từ 0 đến " + KINH_NGHIEM_TOI_DA + " năm"); dung = false; }
         if (!dung) return;
-        if (chon.ngheId() == 0 || chon.khuVucId() == 0) {
+        if (!chon.daNapXong()) {
             Toast.makeText(this, "Chờ tải xong danh sách nghề và khu vực", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (chon.ngheIds().isEmpty()) {
+            Toast.makeText(this, "Chọn ít nhất 1 nghề", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -89,7 +93,7 @@ public class DangKyThoActivity extends AppCompatActivity {
         body.put("email", email);
         body.put("sdt", sdt);
         body.put("mat_khau", matKhau);
-        body.put("nghe_id", chon.ngheId());
+        body.put("nghe_ids", chon.ngheIds());   // thợ đa năng: nhiều nghề, nghề bấm đầu tiên là nghề chính
         body.put("khu_vuc_id", chon.khuVucId());
         body.put("kinh_nghiem_nam", kinhNghiem);
 

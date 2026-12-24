@@ -1,21 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Thợ: báo giá -->
-    <string name="bg_da_gui">Các dòng đã gửi</string>
+    <string name="bg_phieu">Phiếu báo giá</string>
+    <string name="bg_chua_co_dong">Chưa có dòng nào. Thêm vật tư, công thợ và các phí khác.</string>
+    <string name="bg_tong_cong">Tổng cộng</string>
+    <string name="bg_nut_them_dong">Thêm dòng</string>
     <string name="bg_them_dong">Thêm dòng báo giá</string>
-    <string name="bg_hang_muc">Hạng mục (vd: Công sửa, Vật tư)</string>
+    <string name="bg_sua_dong">Sửa dòng báo giá</string>
+    <string name="bg_hang_muc">Hạng mục</string>
     <string name="bg_so_luong">Số lượng</string>
+    <string name="bg_don_vi">Đơn vị</string>
     <string name="bg_don_gia">Đơn giá (đ)</string>
-    <string name="bg_nut_them">Gửi dòng này</string>
+    <string name="bg_ghi_chu">Ghi chú (không bắt buộc)</string>
+    <string name="bg_thanh_tien">Thành tiền</string>
+    <string name="bg_nut_luu">Lưu</string>
+    <string name="bg_nut_xoa">Xóa dòng</string>
 
     <!-- Thợ: hồ sơ -->
     <string name="th_tai_khoan">Tài khoản</string>
     <string name="th_ho_so_nhan_viec">Hồ sơ nhận việc</string>
-    <string name="th_ghi_chu_gui_lai">Gửi lại hồ sơ khi đổi nghề hoặc khu vực. Hồ sơ sẽ chờ quản trị duyệt lại, trong lúc chờ bạn chưa được giao việc mới.</string>
-    <string name="th_nghe">Nghề</string>
+    <string name="th_ghi_chu_gui_lai">Sửa xong bấm Gửi. Quản trị duyệt lại hồ sơ, trong lúc chờ bạn chưa được giao việc mới.</string>
+    <string name="th_nghe">Nghề (chọn được nhiều)</string>
     <string name="th_khu_vuc">Khu vực nhận việc</string>
     <string name="th_kinh_nghiem">Số năm kinh nghiệm</string>
-    <string name="th_nut_gui_ho_so">Gửi lại hồ sơ</string>
+    <string name="th_gioi_thieu">Giới thiệu ngắn về bạn</string>
+    <string name="th_bang_cap">Bằng cấp, chứng chỉ</string>
+    <string name="th_bang_cap_rong">Chưa có. Thêm bằng cấp giúp khách tin tưởng hơn.</string>
+    <string name="th_them_bang_cap">Thêm bằng cấp</string>
+    <string name="th_giay_to">Giấy tờ tùy thân</string>
+    <string name="th_giay_to_ghi_chu">CCCD hoặc CMND. Chỉ quản trị xem, khách không thấy.</string>
+    <string name="th_chon_anh">Chọn ảnh</string>
+    <string name="th_doi_anh">Đổi ảnh</string>
+    <string name="th_nut_gui_ho_so">Gửi hồ sơ</string>
+
+    <!-- Thợ: 1 bằng cấp (bottom sheet) -->
+    <string name="bc_tieu_de_them">Thêm bằng cấp</string>
+    <string name="bc_tieu_de_sua">Sửa bằng cấp</string>
+    <string name="bc_ten">Tên bằng cấp, chứng chỉ</string>
+    <string name="bc_noi_cap">Nơi cấp (không bắt buộc)</string>
+    <string name="bc_nam_cap">Năm cấp</string>
+    <string name="bc_anh">Ảnh chụp (không bắt buộc)</string>
+    <string name="bc_nut_xoa">Xóa</string>
 
     <!-- Đăng ký làm thợ (mở từ màn đăng nhập) -->
     <string name="dk_tieu_de">Đăng ký làm thợ</string>
