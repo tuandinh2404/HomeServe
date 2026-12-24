@@ -3,7 +3,7 @@
      trên: số phiếu + nhãn trạng thái, tên dịch vụ, tên khách
      ─ ─ ─ đường xé (ThePhieu khoét 2 mép ở đây) ─ ─ ─
      dưới: giờ hẹn, địa chỉ. Dữ liệu đổ vào ở YeuCauAdapter. -->
-<com.app.homeserve.common.ThePhieu xmlns:android="http://schemas.android.com/apk/res/android"
+<com.ctrlcctrlv.homeserve.common.ThePhieu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -63,7 +63,7 @@
                 tools:text="Khách: Nguyễn Thị Khách" />
         </LinearLayout>
 
-        <com.app.homeserve.common.DuongXe
+        <com.ctrlcctrlv.homeserve.common.DuongXe
             android:id="@+id/duong_xe"
             android:layout_width="match_parent"
             android:layout_height="14dp" />
@@ -93,4 +93,4 @@
         </LinearLayout>
     </LinearLayout>
 
-</com.app.homeserve.common.ThePhieu>
+</com.ctrlcctrlv.homeserve.common.ThePhieu>

@@ -17,7 +17,7 @@
         app:navigationContentDescription="Quay lại"
         app:navigationIcon="?attr/homeAsUpIndicator" />
 
-    <com.app.homeserve.common.StateView
+    <com.ctrlcctrlv.homeserve.common.StateView
         android:id="@+id/state_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -116,7 +116,7 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
-    </com.app.homeserve.common.StateView>
+    </com.ctrlcctrlv.homeserve.common.StateView>
 
     <!-- Ghim ở đáy để luôn thấy, kể cả khi phiếu dài -->
     <com.google.android.material.button.MaterialButton

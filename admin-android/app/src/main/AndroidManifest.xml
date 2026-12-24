@@ -13,29 +13,40 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Homeserveandroid">
+        <!-- configChanges: xoay màn hình thì Android KHÔNG hủy/tạo lại Activity, chỉ vẽ lại giao diện.
+             Nhờ vậy chữ đang gõ trong form, bottom sheet và hộp thoại đều còn nguyên.
+             App không có layout riêng cho màn ngang (layout-land) nên không mất gì. -->
         <activity
             android:name=".ui.auth.LoginActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.admin.danhmuc.DichVuFormActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.admin.danhmuc.DichVuListActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.tho.ThoMainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.admin.AdminMainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.admin.baocao.ChiTietCongNoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.auth.DangKyThoActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.tho.baogia.TaoBaoGiaActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".ui.auth.SplashActivity"

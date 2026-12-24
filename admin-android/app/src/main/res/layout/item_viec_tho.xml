@@ -3,7 +3,7 @@
      trên: số phiếu + nhãn trạng thái, mô tả của khách
      ─ ─ ─ đường xé ─ ─ ─
      dưới: giờ hẹn, địa chỉ; đơn xong / hủy thì có con dấu bên phải. Dữ liệu: ViecThoAdapter. -->
-<com.app.homeserve.common.ThePhieu xmlns:android="http://schemas.android.com/apk/res/android"
+<com.ctrlcctrlv.homeserve.common.ThePhieu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -56,7 +56,7 @@
                 tools:text="Chập điện ở nhà bếp" />
         </LinearLayout>
 
-        <com.app.homeserve.common.DuongXe
+        <com.ctrlcctrlv.homeserve.common.DuongXe
             android:id="@+id/duong_xe"
             android:layout_width="match_parent"
             android:layout_height="14dp" />
@@ -101,4 +101,4 @@
         </FrameLayout>
     </LinearLayout>
 
-</com.app.homeserve.common.ThePhieu>
+</com.ctrlcctrlv.homeserve.common.ThePhieu>

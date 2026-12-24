@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Việc của tôi (thợ). StateView bọc danh sách để có đủ 3 trạng thái: đang tải / trống / lỗi + Thử lại. -->
-<com.app.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.ctrlcctrlv.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/state_view"
     android:layout_width="match_parent"
@@ -15,4 +15,4 @@
         android:paddingVertical="8dp"
         tools:listitem="@layout/item_viec_tho" />
 
-</com.app.homeserve.common.StateView>
+</com.ctrlcctrlv.homeserve.common.StateView>

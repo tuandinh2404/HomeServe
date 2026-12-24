@@ -14,7 +14,7 @@
         app:navigationContentDescription="Quay lại"
         app:navigationIcon="?attr/homeAsUpIndicator" />
 
-    <com.app.homeserve.common.StateView
+    <com.ctrlcctrlv.homeserve.common.StateView
         android:id="@+id/state_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -27,7 +27,7 @@
             android:clipToPadding="false"
             android:padding="12dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-    </com.app.homeserve.common.StateView>
+    </com.ctrlcctrlv.homeserve.common.StateView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_them"

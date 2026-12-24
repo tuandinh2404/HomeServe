@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tab Hồ sơ của thợ: tài khoản (GET /auth/toi) + hồ sơ nhận việc (GET / POST /tho/ho-so):
      nhiều nghề, khu vực, kinh nghiệm, giới thiệu, bằng cấp, giấy tờ tùy thân. -->
-<com.app.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.ctrlcctrlv.homeserve.common.StateView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/state_view"
     android:layout_width="match_parent"
@@ -243,4 +243,4 @@
                 android:text="@string/th_nut_gui_ho_so" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-</com.app.homeserve.common.StateView>
+</com.ctrlcctrlv.homeserve.common.StateView>
