@@ -1,5 +1,7 @@
 class AppConstants {
   static const String appName = 'HomeServe';
+  // TAG log của app, chứa mã nhóm CTRL C CTRL V (đề mục E.4: tên app, tên gói, TAG log)
+  static const String logTag = 'CTRLCV_HomeServe';
   static const String apiBaseUrl = 'https://homeserve-vm96.onrender.com'; // server thật trên Render, KHÔNG có dấu / ở cuối
   static const String tokenKey = 'homeserve_token';
   static const String userKey = 'homeserve_user';
