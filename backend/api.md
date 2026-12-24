@@ -78,14 +78,14 @@ Quyền: công khai · Phụ trách: Tuấn
 ```json
 // Gửi lên
 { "email": "tho.moi@gmail.com", "mat_khau": "123456", "ho_ten": "Trần Văn Thợ", "sdt": "0901234567",
-  "nghe_id": 1, "khu_vuc_id": 3, "kinh_nghiem_nam": 5,
+  "nghe_ids": [1, 3], "khu_vuc_id": 3, "kinh_nghiem_nam": 5,
   "chung_chi_url": "https://...", "giay_to_url": "https://..." }
 // 201 (phần trong "data")
 { "id": 31, "email": "tho.moi@gmail.com", "ho_ten": "Trần Văn Thợ", "vai_tro": "THO",
-  "ho_so": { "id": 28, "nghe_id": 1, "khu_vuc_id": 3, "kinh_nghiem_nam": 5, "trang_thai_duyet": "CHO_DUYET" } }
+  "ho_so": { "id": 28, "nghe_id": 1, "nghe_ids": [1, 3], "khu_vuc_id": 3, "kinh_nghiem_nam": 5, "trang_thai_duyet": "CHO_DUYET" } }
 ```
 - Tạo **tài khoản `THO` + hồ sơ `CHO_DUYET` trong 1 transaction**: lỗi ở bước nào thì không tạo gì cả.
-- `sdt` **bắt buộc** (10–11 số, bắt đầu bằng 0). `nghe_id` = id danh mục (`GET /danh-muc-dv`), `khu_vuc_id` = id khu vực. `kinh_nghiem_nam` 0–60, không gửi thì là 0.
+- `sdt` **bắt buộc** (10–11 số, bắt đầu bằng 0). `nghe_ids` = mảng id danh mục (`GET /danh-muc-dv`), thợ đa năng chọn nhiều nghề, nghề đầu tiên là nghề chính (`nghe_id`); app cũ gửi `"nghe_id": 1` vẫn nhận, `khu_vuc_id` = id khu vực. `kinh_nghiem_nam` 0–60, không gửi thì là 0.
 - `chung_chi_url`, `giay_to_url` không bắt buộc, phải là link `https` (tải ảnh lên bằng `POST /tai-len` trước).
 - Máy chủ bỏ qua `vai_tro` app gửi lên. Đăng ký xong, app gọi `POST /auth/dang-nhap` để lấy token.
 - Thợ chưa duyệt: `GET /yeu-cau/:id/tho-phu-hop` không trả thợ này cho tới khi quản trị duyệt bằng `PATCH /ho-so-tho/:id/duyet`.
@@ -119,14 +119,15 @@ Quyền: công khai · Phụ trách: C
 ### GET /dich-vu?danhMucId=1
 Quyền: công khai · Phụ trách: C
 ```json
-200 [ { "id": 12, "danh_muc_id": 1, "ten": "Thay ổ cắm", "gia_san": 80000, "gia_tran": 150000, "don_vi": "cái" } ]
+200 [ { "id": 12, "danh_muc_id": 1, "ten": "Thay ổ cắm", "gia_san": 80000, "gia_tran": 150000, "don_vi": "cái", "anh_url": null } ]
 ```
+`anh_url`: ảnh riêng quản trị tải lên; `null` thì app dùng ảnh có sẵn của danh mục.
 Lỗi: 400 khi `danhMucId` không phải số. Không truyền `danhMucId` thì trả tất cả dịch vụ.
 
 ### GET /dich-vu/:id/bang-gia
 Quyền: công khai · Phụ trách: C
 ```json
-200 { "id": 12, "ten": "Thay ổ cắm", "mo_ta": "Gồm tháo ổ cũ, lắp ổ mới", "gia_san": 80000, "gia_tran": 150000, "don_vi": "cái", "danh_muc": { "id": 1, "ten": "Điện" } }
+200 { "id": 12, "ten": "Thay ổ cắm", "mo_ta": "Gồm tháo ổ cũ, lắp ổ mới", "gia_san": 80000, "gia_tran": 150000, "don_vi": "cái", "anh_url": null, "danh_muc": { "id": 1, "ten": "Điện" } }
 ```
 Lỗi: 404.
 
@@ -140,8 +141,8 @@ Phụ trách: B
 | POST | /danh-muc-dv | `{ "ten" }` | 201 + bản ghi | 409 khi trùng tên |
 | PATCH | /danh-muc-dv/:id | `{ "ten" }` | 200 + bản ghi | 404, 409 |
 | DELETE | /danh-muc-dv/:id | | 200 | 409 khi danh mục còn dịch vụ |
-| POST | /dich-vu | `{ "danh_muc_id", "ten", "mo_ta", "gia_san", "gia_tran", "don_vi" }` | 201 + bản ghi | 400 khi `gia_san` ≤ 0 hoặc `gia_tran` < `gia_san` |
-| PATCH | /dich-vu/:id | các trường cần sửa | 200 + bản ghi | 400, 404 |
+| POST | /dich-vu | `{ "danh_muc_id", "ten", "mo_ta", "gia_san", "gia_tran", "don_vi", "anh_url"? }` | 201 + bản ghi | 400 khi `gia_san` ≤ 0 hoặc `gia_tran` < `gia_san` |
+| PATCH | /dich-vu/:id | các trường cần sửa (`"anh_url": null` = bỏ ảnh riêng) | 200 + bản ghi | 400 (link ảnh phải `https`), 404 |
 | DELETE | /dich-vu/:id | | 200 | 409 khi đã có yêu cầu dùng dịch vụ này |
 
 Mọi đường dẫn trong bảng trên: không có token thì trả **401**; có token nhưng vai trò `KHACH` hoặc `THO` thì trả **403**. Đây là mục giảng viên sẽ thử bằng Postman.
@@ -260,11 +261,47 @@ Lỗi: 400 `trangThai` không thuộc `MOI`, `DANG_XU_LY`, `DA_XU_LY`.
 - `xu_ly_boi` (lấy từ token) và `xu_ly_luc = now()` do server tự ghi.
 - Lỗi: 400 sai dữ liệu (kèm `truong`) · 404 không có khiếu nại · 409 khiếu nại đã `DA_XU_LY` (không sửa nữa). Có khóa dòng trong transaction, 2 quản trị bấm cùng lúc thì người sau nhận 409.
 
+### Thợ đa năng, hồ sơ chi tiết, báo giá chi tiết (nâng cấp 24/12) — Phụ trách: Tuấn
+Cần chạy `sql/nang-cap-2412.sql` trên CSDL trước khi deploy bản này.
+
+**GET /tho/ho-so** (THO) — hồ sơ của chính mình, để mở màn sửa hồ sơ:
+```json
+200 { "id": 1, "nghe_id": 1, "ten_nghe": "Điện, Máy lạnh", "nghe": [ { "id": 1, "ten": "Điện" }, { "id": 3, "ten": "Máy lạnh" } ],
+      "kinh_nghiem_nam": 5, "gioi_thieu": "...", "giay_to_url": "https://...", "khu_vuc_id": 1, "ten_khu_vuc": "Quận 1",
+      "bang_cap": [ { "id": 1, "loai": "BANG_CAP", "ten": "Trung cấp Điện", "noi_cap": "...", "nam_cap": 2017, "anh_url": null } ],
+      "trang_thai_duyet": "DA_DUYET", "ly_do_tu_choi": null, "diem_tb": "4.8", "so_viec": 32 }
+```
+Lỗi: 404 khi chưa có hồ sơ. `GET /ho-so-tho` (quản trị) trả cùng dạng này.
+
+**POST /tho/ho-so** (THO) — gửi / sửa hồ sơ, hồ sơ về `CHO_DUYET`:
+```json
+{ "nghe_ids": [1, 3], "khu_vuc_id": 1, "kinh_nghiem_nam": 5, "gioi_thieu": "...", "giay_to_url": "https://...",
+  "bang_cap": [ { "loai": "BANG_CAP", "ten": "...", "noi_cap": "...", "nam_cap": 2017, "anh_url": "https://..." } ] }
+```
+- `loai` bằng cấp: `BANG_CAP` · `CHUNG_CHI` · `GIAY_PHEP`. `noi_cap`, `nam_cap`, `anh_url` không bắt buộc.
+- Trường nào **không gửi** thì giữ nguyên (`gioi_thieu`, `giay_to_url`, `chung_chi_url`, `bang_cap`). Gửi `bang_cap` là **thay cả danh sách**.
+- Tối đa 10 nghề, 10 bằng cấp; giới thiệu tối đa 500 ký tự; năm cấp 1950 → năm nay; ảnh phải là link `https` (từ `POST /tai-len`).
+- Trả 200 + hồ sơ đầy đủ như `GET /tho/ho-so`.
+
+**Tìm thợ phù hợp** (`GET /yeu-cau/:id/tho-phu-hop`): thợ có **ít nhất 1 nghề** khớp danh mục của dịch vụ. Mỗi thợ có thêm `ten_nghe`.
+
+**GET /yeu-cau/:id** thêm `ho_so_tho` (thợ được gán, `null` nếu chưa gán): `{ "nghe": [...], "kinh_nghiem_nam", "gioi_thieu", "bang_cap": [...] }`. **Không có giấy tờ tùy thân.** Mỗi dòng `bao_gia[]` thêm `loai`, `don_vi`, `ghi_chu`.
+
+**Báo giá chi tiết** (THO):
+
+| Phương thức | Đường dẫn | Gửi lên | Thành công | Lỗi riêng |
+|---|---|---|---|---|
+| POST | /bao-gia-chi-tiet | `{ "yeu_cau_id", "dich_vu_id", "hang_muc", "so_luong", "don_gia", "loai"?, "don_vi"?, "ghi_chu"? }` | 201 + dòng | 400, 404, 409 |
+| PATCH | /bao-gia-chi-tiet/:id | `{ "hang_muc", "so_luong", "don_gia", "loai"?, "don_vi"?, "ghi_chu"? }` (gửi đủ dòng) | 200 + dòng, tính lại `vuot_tran` | 404 không phải dòng của mình; 409 đơn không còn `DANG_LAM` hoặc quản trị đã xem xét dòng |
+| DELETE | /bao-gia-chi-tiet/:id | | 200 | như PATCH |
+
+`loai` dòng: `VAT_TU` (vật tư) · `CONG_THO` (công thợ, mặc định) · `PHI_KHAC`. `don_vi` tối đa 20 ký tự (trống thì app hiện đơn vị của dịch vụ), `ghi_chu` tối đa 300.
+
 ## 3. Các API còn lại — chỉ liệt kê, viết chi tiết khi tới lượt làm
 
 | Phương thức + đường dẫn | Quyền | Việc | Phụ trách |
 |---|---|---|---|
-| POST /tho/ho-so | THO | Gửi hoặc cập nhật hồ sơ thợ (nghề, khu vực, chứng chỉ) | A |
+| GET, POST /tho/ho-so | THO | ✅ Đã làm, xem mục "nâng cấp 24/12" ở trên | Tuấn |
 | GET /ho-so-tho?trangThai=CHO_DUYET | QUAN_TRI | Danh sách hồ sơ chờ duyệt | B |
 | PATCH /ho-so-tho/:id/duyet | QUAN_TRI | Duyệt hoặc từ chối hồ sơ | B |
 | POST /tai-len | đã đăng nhập | Tải ảnh hoặc video ngắn lên Supabase Storage, trả về URL. Máy chủ giới hạn loại tệp và dung lượng | C |

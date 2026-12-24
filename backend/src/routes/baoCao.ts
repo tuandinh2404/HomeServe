@@ -3,6 +3,7 @@ import { Router } from "express";
 import { pool } from "../db.js";
 import { loi } from "../loi.js";
 import { canDangNhap, chiCho } from "../middleware/xacThuc.js";
+import { SQL_TEN_NGHE } from "./hoSoTho.js";
 
 // 3 báo cáo cho quản trị (app Android vẽ biểu đồ). Phụ trách: Tuấn.
 //   GET /bao-cao/dich-vu-pho-bien?tu=&den=&soLuong=
@@ -199,7 +200,7 @@ baoCaoRouter.get("/bao-cao/tho-bi-khieu-nai", canDangNhap, chiCho("QUAN_TRI"), a
   const soLuong = docSoLuong(req.query.soLuong);
 
   const { rows } = await pool.query(
-    `SELECT nd.id AS tho_id, nd.ho_ten, nd.sdt, dm.ten AS ten_nghe, hs.diem_tb::float8 AS diem_tb,
+    `SELECT nd.id AS tho_id, nd.ho_ten, nd.sdt, ${SQL_TEN_NGHE} AS ten_nghe, hs.diem_tb::float8 AS diem_tb,
             COUNT(*)::int                                                    AS so_khieu_nai,
             COUNT(*) FILTER (WHERE kn.trang_thai <> 'DA_XU_LY')::int         AS so_chua_xu_ly,
             COUNT(*) FILTER (WHERE kn.loai = 'GIA_VUOT_TRAN')::int           AS so_gia_vuot_tran,
@@ -210,9 +211,8 @@ baoCaoRouter.get("/bao-cao/tho-bi-khieu-nai", canDangNhap, chiCho("QUAN_TRI"), a
      JOIN phan_cong pc      ON pc.yeu_cau_id = kn.yeu_cau_id AND pc.trang_thai = 'DA_NHAN'
      JOIN nguoi_dung nd     ON nd.id = pc.tho_id
      LEFT JOIN ho_so_tho hs ON hs.nguoi_dung_id = nd.id
-     LEFT JOIN danh_muc_dv dm ON dm.id = hs.nghe_id
      WHERE kn.tao_luc >= $1 AND kn.tao_luc < $2
-     GROUP BY nd.id, nd.ho_ten, nd.sdt, dm.ten, hs.diem_tb
+     GROUP BY nd.id, nd.ho_ten, nd.sdt, hs.id, hs.diem_tb
      ORDER BY so_khieu_nai DESC, nd.ho_ten
      LIMIT $3`,
     [k.batDau, k.ketThuc, soLuong],

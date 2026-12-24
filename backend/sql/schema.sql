@@ -12,7 +12,7 @@
 
 DROP TABLE IF EXISTS
   cau_hinh, khieu_nai, danh_gia, nop_hoa_hong, thanh_toan, bao_gia_chi_tiet,
-  phan_cong, yeu_cau, ho_so_tho, dich_vu, danh_muc_dv, khu_vuc, nguoi_dung
+  phan_cong, yeu_cau, bang_cap_tho, tho_nghe, ho_so_tho, dich_vu, danh_muc_dv, khu_vuc, nguoi_dung
 CASCADE;
 
 -- ---------------------------------------------------------------------
@@ -54,6 +54,7 @@ CREATE TABLE dich_vu (
   don_vi      VARCHAR(20)  NOT NULL,                  -- cái, m², lần, giờ...
   gia_san     INTEGER      NOT NULL CHECK (gia_san > 0),
   gia_tran    INTEGER      NOT NULL,
+  anh_url     TEXT,                                   -- ảnh riêng (quản trị tải lên); trống thì app dùng ảnh của danh mục
   CHECK (gia_tran >= gia_san),
   UNIQUE (danh_muc_id, ten)
 );
@@ -64,8 +65,9 @@ CREATE TABLE dich_vu (
 CREATE TABLE ho_so_tho (
   id               SERIAL PRIMARY KEY,
   nguoi_dung_id    INTEGER     NOT NULL UNIQUE REFERENCES nguoi_dung (id) ON DELETE CASCADE,
-  nghe_id          INTEGER     NOT NULL REFERENCES danh_muc_dv (id),   -- nghề = 1 danh mục
+  nghe_id          INTEGER     NOT NULL REFERENCES danh_muc_dv (id),   -- nghề CHÍNH (nghề đầu tiên trong tho_nghe)
   kinh_nghiem_nam  SMALLINT    NOT NULL DEFAULT 0 CHECK (kinh_nghiem_nam >= 0),
+  gioi_thieu       TEXT,                                               -- vài dòng thợ tự giới thiệu
   chung_chi_url    TEXT,
   giay_to_url      TEXT,                                               -- giấy tờ tùy thân
   khu_vuc_id       INTEGER     NOT NULL REFERENCES khu_vuc (id),
@@ -78,6 +80,26 @@ CREATE TABLE ho_so_tho (
 );
 -- Tìm thợ phù hợp (điểm nhấn ②) lọc theo nghề + khu vực + đã duyệt
 CREATE INDEX idx_ho_so_tho_phu_hop ON ho_so_tho (nghe_id, khu_vuc_id, trang_thai_duyet);
+
+-- Thợ đa năng: 1 thợ làm được nhiều nghề. Tìm thợ phù hợp so khớp theo bảng này.
+CREATE TABLE tho_nghe (
+  ho_so_tho_id INTEGER NOT NULL REFERENCES ho_so_tho (id) ON DELETE CASCADE,
+  danh_muc_id  INTEGER NOT NULL REFERENCES danh_muc_dv (id),          -- còn thợ làm nghề này thì không xóa được danh mục
+  PRIMARY KEY (ho_so_tho_id, danh_muc_id)
+);
+CREATE INDEX idx_tho_nghe_danh_muc ON tho_nghe (danh_muc_id);
+
+-- Bằng cấp, chứng chỉ, giấy phép hành nghề của thợ. Khách của đơn xem được; giấy tờ tùy thân thì KHÔNG (nằm ở ho_so_tho.giay_to_url).
+CREATE TABLE bang_cap_tho (
+  id           SERIAL PRIMARY KEY,
+  ho_so_tho_id INTEGER      NOT NULL REFERENCES ho_so_tho (id) ON DELETE CASCADE,
+  loai         VARCHAR(10)  NOT NULL CHECK (loai IN ('BANG_CAP', 'CHUNG_CHI', 'GIAY_PHEP')),
+  ten          VARCHAR(150) NOT NULL,
+  noi_cap      VARCHAR(150),
+  nam_cap      SMALLINT     CHECK (nam_cap BETWEEN 1950 AND 2100),
+  anh_url      TEXT
+);
+CREATE INDEX idx_bang_cap_tho_ho_so ON bang_cap_tho (ho_so_tho_id);
 
 -- ---------------------------------------------------------------------
 -- 6. Yêu cầu sửa chữa của khách
@@ -126,6 +148,10 @@ CREATE TABLE bao_gia_chi_tiet (
   tho_id      INTEGER      NOT NULL REFERENCES nguoi_dung (id),
   dich_vu_id  INTEGER      NOT NULL REFERENCES dich_vu (id),   -- để biết so với gia_tran nào
   hang_muc    VARCHAR(200) NOT NULL,
+  loai        VARCHAR(10)  NOT NULL DEFAULT 'CONG_THO'
+              CHECK (loai IN ('VAT_TU', 'CONG_THO', 'PHI_KHAC')),     -- nhóm dòng trên phiếu báo giá
+  don_vi      VARCHAR(20),                                     -- trống thì app hiện đơn vị của dịch vụ
+  ghi_chu     VARCHAR(300),
   so_luong    INTEGER      NOT NULL CHECK (so_luong > 0),
   don_gia     INTEGER      NOT NULL CHECK (don_gia > 0),
   thanh_tien  INTEGER      GENERATED ALWAYS AS (so_luong * don_gia) STORED,  -- CSDL tự tính, không ai sửa tay được
@@ -206,6 +232,8 @@ ALTER TABLE public.khu_vuc ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.danh_muc_dv ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dich_vu ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ho_so_tho ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tho_nghe ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bang_cap_tho ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.yeu_cau ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.phan_cong ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bao_gia_chi_tiet ENABLE ROW LEVEL SECURITY;
