@@ -24,7 +24,7 @@ REST API dùng chung cho **app Admin (Android)** và **app Khách hàng (Flutter
 ## 0. Tâm bắt đầu từ đây
 
 Tuấn đã làm sẵn phần đầu để Tâm có mẫu nhìn theo:
-- `sql/schema.sql`: đủ 13 bảng, chạy lại được ✅
+- `sql/schema.sql`: đủ 15 bảng, chạy lại được ✅
 - `sql/seed.sql`: 17 khu vực, 6 danh mục, 42 dịch vụ có bảng giá ✅
 - `routes/danhMuc.ts`, `routes/dichVu.ts`: 3 API xem danh mục, dịch vụ, bảng giá ✅
 
@@ -97,7 +97,7 @@ backend/
 │       ├── khieuNai.ts    [Tuấn] /khieu-nai
 │       └── baoCao.ts      [Tuấn] /bao-cao/*, /tho/:id/cong-no
 ├── sql/
-│   ├── schema.sql         13 bảng, chạy lại được từ đầu (DROP rồi CREATE)                ✅
+│   ├── schema.sql         15 bảng, chạy lại được từ đầu (DROP rồi CREATE)                ✅
 │   ├── seed.sql           [TÂM]  Dữ liệu mẫu. Đã có khu vực, danh mục, dịch vụ; Tâm bổ sung phần còn lại
 │   ├── seed-tai-khoan.sql [Tuấn] Tài khoản thử mỗi vai trò, chạy lại được không xóa gì       ✅
 │   └── nang-cap-2412.sql  [Tuấn] Thợ đa năng, bằng cấp, báo giá chi tiết, ảnh dịch vụ. Chỉ thêm, chạy lại được ✅

@@ -27,6 +27,11 @@ JOIN danh_muc_dv dm ON dm.ten = v.nghe
 JOIN khu_vuc kv     ON kv.ten = v.khu_vuc
 ON CONFLICT (nguoi_dung_id) DO NOTHING;
 
+-- Nghề chính của 2 thợ trên vào bảng tho_nghe (tìm thợ phù hợp đọc bảng này)
+INSERT INTO tho_nghe (ho_so_tho_id, danh_muc_id)
+SELECT id, nghe_id FROM ho_so_tho
+ON CONFLICT DO NOTHING;
+
 -- Đơn demo cho khach@ và tho.dien@ (cùng nghề Điện, khu vực Quận 1), mỗi đơn ở một bước của luồng,
 -- để đăng nhập 2 tài khoản này là thấy dữ liệu ngay:
 --   1 CHO_NHAN (quản trị giao được cho tho.dien) · 2 đã giao, chờ thợ nhận · 3 đã nhận, chờ bắt đầu

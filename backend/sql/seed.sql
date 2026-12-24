@@ -303,4 +303,10 @@ BEGIN
   JOIN yeu_cau yc ON yc.id = don_ids[v.don_thu];
 END $$;
 
+-- Thợ đa năng: tìm thợ phù hợp đọc bảng tho_nghe, nên nghề chính của mỗi thợ mẫu phải có ở đây
+-- (thiếu dòng này thì chạy schema.sql + seed.sql xong sẽ không gợi ý được thợ nào).
+INSERT INTO tho_nghe (ho_so_tho_id, danh_muc_id)
+SELECT id, nghe_id FROM ho_so_tho
+ON CONFLICT DO NOTHING;
+
 COMMIT;
